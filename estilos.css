@@ -425,6 +425,8 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
 @media(max-width:1100px){
   .portada .ancho,.resultados{grid-template-columns:minmax(0,1fr)}
   .portada .ancho{gap:36px;padding-block:52px 500px}
+  html:not(.en3d) .portada .ancho{gap:0;padding-bottom:52px}html:not(.en3d) .intro{display:contents}
+  html:not(.en3d) .editor{order:1;margin-top:390px}html:not(.en3d) .intro .acciones~p,html:not(.en3d) .intro .segundo{order:2}html:not(.en3d) .intro .segundo{margin-top:30px}
   .en3d #lienzo{height:500px}.en3d .editor{position:static;width:100%;margin-top:36px}
   .bloque:not(.portada){padding-block:64px}
   .lados{display:block;padding-inline:clamp(20px,5vw,64px)}
@@ -448,7 +450,7 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   .cielo{mask-image:none}
   .soluciones,.empleos,.estudios,.cambios{grid-template-columns:minmax(0,1fr)}
   .soluciones{gap:40px}.soluciones .demo{flex:none}
-  .portada .ancho{padding-block:40px 470px}
+  .en3d .portada .ancho{padding-block:40px 470px}.portada .ancho{padding-block:36px 44px}
   .carril p{font-size:17px}.estado{font-size:15px}.via-tiempo{height:68px}.libre{font-size:14px;line-height:1.25;padding:6px 8px;left:calc(50% + 16px)}
   .pantallas{gap:8px}.pantalla b{padding:7px 8px;font-size:15px}.pantalla>div{padding:12px 8px}
   .cambio{width:100%}.cambio button{flex:1;padding:0 8px}
@@ -459,3 +461,4 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   .copiable a{padding:14px}.copiable button{padding:0 14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(hover:none){.con-mouse{display:none}}

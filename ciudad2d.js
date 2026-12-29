@@ -6,11 +6,13 @@ window.ciudad2D = ({ portada, intro, editor, conMovimiento }) => {
   const mensajes = conMovimiento && crearMensajes({ portada, intro, editor }, { lugares: () => techos, torre: () => ({ izq: m.torreX - 44, der: m.torreX + 44, arriba: 0, abajo: m.H }) });
 
   function dibujar() {
-    const caja = portada.getBoundingClientRect(), W = caja.width, H = caja.height;
+    const caja = portada.getBoundingClientRect(), W = caja.width;
     const rel = el => { const r = el.getBoundingClientRect(); return { izq: r.left - caja.left, der: r.right - caja.left, arriba: r.top - caja.top, abajo: r.bottom - caja.top }; };
     const ed = rel(editor), tx = rel(intro.querySelector('.acciones')), ancha = W > 1100;
+    // En el celular la ciudad va entre los botones y el editor, para que se vea al abrir
+    const H = ancha ? caja.height : ed.arriba + 16;
     const torreX = Math.round(ancha ? (rel(intro).der + ed.izq) / 2 : W / 2);
-    const cima = ancha ? Math.max(64, H * .13) : ed.abajo + 74;
+    const cima = ancha ? Math.max(64, H * .13) : tx.abajo + 62;
     let semilla = 11;
     const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
     // Altura libre en cada punto, para no tapar el texto ni el editor
@@ -43,12 +45,13 @@ window.ciudad2D = ({ portada, intro, editor, conMovimiento }) => {
     const barras = [.42, .66, .54, .82, 1].map((a, i) => `<rect class="barra" x="${vx + 12 + i * 21}" y="${vb - 10 - (va - 20) * a}" width="14" height="${(va - 20) * a}" rx="1.5" fill="${i === 4 ? '#F0500F' : '#0E2340'}"/>`).join('');
     const valla = `<g><path d="M${vx + 26} ${vb}V${H}M${vx + 98} ${vb}V${H}" stroke="#0A1A31" stroke-width="5"/><rect x="${vx}" y="${vb - va}" width="124" height="${va}" rx="5" fill="#EDF5FB"/>${barras}</g>`;
     const entra = cima + (H - cima) * .62;
-    const y0 = ancha ? ed.arriba + (ed.abajo - ed.arriba) * .5 : ed.abajo, x0 = ancha ? ed.izq : W * .84;
-    const cable = ancha ? `M${x0} ${y0}C${x0 - 34} ${y0} ${torreX + 44} ${entra} ${torreX} ${entra}` : `M${x0} ${y0}C${x0} ${y0 + 120} ${torreX + 90} ${entra} ${torreX} ${entra}`;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const y0 = ancha ? ed.arriba + (ed.abajo - ed.arriba) * .5 : ed.arriba, x0 = ancha ? ed.izq : W * .84;
+    const cable = ancha ? `M${x0} ${y0}C${x0 - 34} ${y0} ${torreX + 44} ${entra} ${torreX} ${entra}` : `M${x0} ${y0}C${x0} ${y0 - 90} ${torreX + 90} ${entra} ${torreX} ${entra}`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${caja.height}`);
     svg.innerHTML = `<g class="lejos">${capa(['#152F54', '#18365F'], .7, 1, false)}</g>
       <path class="cable-datos" d="${cable}"/><g class="torre-ciudad">${dibujarTorre(torreX, cima, H - 4, Math.min(132, (H - cima) * .24))}</g>
       <g class="cerca">${capa(['#22477A', '#1D3E6C', '#295288'], .38, .8, true)}${valla}</g>
+      ${ancha ? '' : `<rect y="${H}" width="${W}" height="${caja.height - H}" fill="#0E2340"/>`}
       <g class="frentes">${`<circle cx="${torreX}" cy="${cima}" r="1"/>`.repeat(3)}</g>
       <path id="ruta-caso" d="${cable}L${torreX} ${cima}" fill="none"/>
       ${[5, 7, 9, 12].map(r => `<circle class="caso" r="${r}"/>`).join('')}`;
@@ -82,7 +85,7 @@ window.ciudad2D = ({ portada, intro, editor, conMovimiento }) => {
     mover = x => capas.forEach(([ir, f]) => ir(x * f));
   }
   armar();
-  const planeta = { k: 0 }, mundo = crearMundo({ portada, conMovimiento, centro: () => { const ancha = m.W > 1100; return { x: m.torreX, y: ancha ? m.H * .56 : m.H - 330, radio: ancha ? Math.min(m.W * .47, m.H * .92) : m.W * .72 }; } });
+  const planeta = { k: 0 }, mundo = crearMundo({ portada, conMovimiento, centro: () => { const ancha = m.W > 1100; return { x: m.torreX, y: ancha ? m.H * .56 : m.H - 130, radio: ancha ? Math.min(m.W * .47, m.H * .92) : Math.min(m.W * .72, 300) }; } });
 
   return {
     efectos,

@@ -420,31 +420,33 @@ if (!quieto) {
       const fin = Math.min(posicion(sec) - 4, fondo);
       return [fin - altoBloque() * (enTren(sec) > 0 ? .4 : .7), fin];
     }
-    const y = el.getBoundingClientRect().top + scrollY, fin = Math.min(y - innerHeight * .4, fondo);
-    return [Math.min(y - innerHeight * .92, fin - 120), fin];
+    const y = el.getBoundingClientRect().top + scrollY, fin = Math.min(y - innerHeight * .55, fondo);
+    return [Math.min(y - innerHeight, fin - 120), fin];
   };
   const sincronizar = (el, tl, inercia = 1.2) =>
     ScrollTrigger.create({ trigger: el, animation: tl, scrub: inercia, start: () => rango(el)[0], end: () => rango(el)[1] });
 
   // Algunas animaciones no dependen del scroll sino del tiempo: empiezan cuando de verdad se ven y van con calma
-  const alVer = (el, ver, dejarDeVer) => {
+  const alVer = (el, ver, dejarDeVer, cuanto = .55, pausa = 260) => {
     let reloj, visto = false;
     new IntersectionObserver(([e]) => {
       clearTimeout(reloj);
-      if (e.isIntersecting) reloj = setTimeout(() => { visto = true; ver(); }, 260);
+      if (e.isIntersecting) reloj = setTimeout(() => { visto = true; ver(); }, pausa);
       else if (visto) { visto = false; dejarDeVer?.(); }
-    }, { threshold: .55 }).observe(el);
+    }, { threshold: cuanto }).observe(el);
   };
   // Corre una vez a su ritmo; después repite «sigue», muy suave, solo mientras está a la vista
   const conCalma = (el, tl, { ritmo = .5, espera = 0, sigue } = {}) => {
     let vida, empezo = false, aLaVista = false;
-    tl.timeScale(ritmo).eventCallback('onComplete', () => { vida = sigue?.(); if (vida && !aLaVista) vida.pause(); });
+    // En el celular se baja rápido: arranca apenas se asoma y va más ligero, para no dejar recuadros vacíos
+    const movil = !porBloques.matches;
+    tl.timeScale(movil ? ritmo * 1.6 : ritmo).eventCallback('onComplete', () => { vida = sigue?.(); if (vida && !aLaVista) vida.pause(); });
     alVer(el, () => {
       aLaVista = true;
       if (empezo) return vida?.play();
       empezo = true;
       gsap.delayedCall(espera, () => tl.play());
-    }, () => { aLaVista = false; vida?.pause(); });
+    }, () => { aLaVista = false; vida?.pause(); }, movil ? .12 : .55, movil ? 60 : 260);
   };
   const suave = extra => gsap.timeline({ repeat: -1, repeatDelay: 1.6, delay: 1, defaults: { ease: 'sine.inOut' }, ...extra });
 

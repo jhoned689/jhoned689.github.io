@@ -18,9 +18,10 @@ window.animarCielo = portada => {
   let reloj, aLaVista = true;
   const enElCielo = new Set();
   function pasar() {
-    const cual = enOrden(Object.keys(DIBUJOS)), el = document.createElement('div'), W = capa.clientWidth, H = capa.clientHeight;
-    // En el celular la ciudad está al final de una portada muy alta: el cielo es solo esa parte
-    const techo = W > 1100 ? 0 : H - 520, alto = W > 1100 ? H * .62 : 230;
+    const cual = enOrden(Object.keys(DIBUJOS)), el = document.createElement('div'), W = capa.clientWidth;
+    // En el celular la ciudad termina donde empieza el editor: el cielo es solo esa parte
+    const H = W > 1100 ? capa.clientHeight : portada.querySelector('.editor').getBoundingClientRect().top - portada.getBoundingClientRect().top;
+    const techo = W > 1100 ? 0 : H - 400, alto = W > 1100 ? H * .62 : 230;
     el.innerHTML = DIBUJOS[cual]();
     capa.append(el);
     const ancho = el.offsetWidth, y = techo + entre(.04, .55) * alto, t = gsap.timeline({ onComplete: () => { el.remove(); enElCielo.delete(t); } });
