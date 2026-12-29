@@ -1,5 +1,5 @@
 // Vida de la ciudad 3D: carritos que se reprograman al tocarlos y edificios a los que el código les resuelve los problemas.
-window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, pedir }) => {
+window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, pedir, mitad, fundir, columnas }) => {
   const alAzar = lista => lista[Math.floor(Math.random() * lista.length)];
   const tiempo = extra => gsap.timeline({ onUpdate: pedir, ...extra });
 
@@ -63,8 +63,8 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     const t = new T.CanvasTexture(l); t.colorSpace = T.SRGBColorSpace; return t;
   });
   const TONOS = [COLOR.ambar, COLOR.cielo, COLOR.verde, '#FFFFFF'];
-  const crearSignos = (cuantos, tam) => Array.from({ length: cuantos }, (_, i) => {
-    const s = new T.Sprite(new T.SpriteMaterial({ map: signos[i % signos.length], color: alAzar(TONOS), transparent: true, opacity: 0, depthWrite: false }));
+  const crearSignos = (cuantos, tam, cuales = signos) => Array.from({ length: cuantos }, (_, i) => {
+    const s = new T.Sprite(new T.SpriteMaterial({ map: cuales[i % cuales.length], color: alAzar(TONOS), transparent: true, opacity: 0, depthWrite: false }));
     s.scale.setScalar(tam); isla.add(s); return s;
   });
   const quitarSignos = lista => lista.forEach(s => { isla.remove(s); s.material.dispose(); });
@@ -157,6 +157,53 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
         .to(c, { carril, y: 0, duration: .4, ease: 'sine.inOut' }, 2.6)
         .add(() => mensajes.decir(sobreCarro(c), enOrden(['llegué primero', 'tiempo: 0,2 s', 'caché activada']), 'verde', 1.4), 2.9);
     },
+    // Salen tres copias de adentro, andan en caravana y se vuelven a unir
+    clonar(c) {
+      const dura = 5, n = { abre: 0 }, copias = [1, 2, 3].map(k => { const malla = c.malla.clone(); isla.add(malla); return { ...c, malla, k }; });
+      const mover = () => copias.forEach(q => { Object.assign(q, { ang: c.ang - c.sentido * n.abre * q.k * .85 / c.r, tam: c.tam * Math.min(1, .6 + n.abre), y: Math.sin(n.abre * Math.PI) * q.k * .28 }); q.malla.visible = n.abre > .01; ubicar(q); });
+      mover(); mensajes.decir(sobreCarro(c), enOrden(['git clone carro', 'carro.replicar(3)', 'for i in range(3)']), 'ambar', 1.8);
+      return tiempo({ onUpdate() { mover(); pedir(); }, onComplete: () => { copias.forEach(q => isla.remove(q.malla)); c.ocupado = false; } })
+        .to(c, { ang: c.ang + c.sentido * c.vel / c.r * dura, duration: dura, ease: 'none' }, 0)
+        .to(c, { tam: 1.25, duration: .14, yoyo: true, repeat: 1 }, .35).to(n, { abre: 1, duration: 1.1, ease: 'back.out(1.3)' }, .5)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['cuatro carros, un solo bug', 'copiar y pegar: 100 %', 'escala horizontal']), 'cielo', 1.6), 1.9)
+        .to(n, { abre: 0, duration: .8, ease: 'power2.in' }, 3.6).to(c, { tam: 1.35, duration: .12, yoyo: true, repeat: 1 }, 4.35)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['git merge: uno solo', 'duplicados eliminados', 'sin conflictos']), 'verde', 1.6), 4.4);
+    },
+    // Se comprime a golpes, sigue chiquito y se descomprime
+    comprimir(c) {
+      const t = tiempo({ onComplete: () => { c.ocupado = false; } });
+      mensajes.decir(sobreCarro(c), enOrden(['carro.comprimir()', 'zip -9 carro', 'minificar(carro)']), 'ambar', 1.6);
+      [.78, .56, .36].forEach((tam, k) => t.to(c, { tam, y: .16, duration: .1, ease: 'power3.in' }, .3 + k * .34).to(c, { y: 0, duration: .18, ease: 'bounce.out' }, .42 + k * .34));
+      return t.to(c, { ang: c.ang + c.sentido * 7.4 / c.r, duration: 4.4, ease: 'sine.inOut' }, .1)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['carro.zip: pesa 90 % menos', 'carro.min.js', 'cabe en un correo']), 'cielo', 1.6), 1.7)
+        .to(c, { tam: 1.5, y: .35, duration: .3, ease: 'back.out(2)' }, 3.6).to(c, { tam: 1, duration: .6, ease: 'elastic.out(1,.45)' }, 3.95).to(c, { y: 0, duration: .4, ease: 'bounce.out' }, 3.95)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['descomprimido: 200 OK', 'sin perder una llanta', 'unzip: completo']), 'verde', 1.6), 3.9);
+    },
+    // while (true): da vueltas en el aire hasta que alguien escribe break
+    bucle(c) {
+      const a0 = c.ang, R = .95, humo = estela(c), n = { giro: 0, avanza: 0, fuerza: 0 };
+      mensajes.decir(sobreCarro(c), enOrden(['while (true) girar()', 'for (;;) carro()', 'recursion(carro)']), 'naranja', 1.9);
+      return tiempo({ onUpdate() { Object.assign(c, { ang: a0 + c.sentido * (n.avanza + R * Math.sin(n.giro)) / c.r, y: R * (1 - Math.cos(n.giro)), cabeceo: n.giro }); humo.seguir(n.fuerza); pedir(); }, onComplete: () => { humo.quitar(); c.cabeceo = c.y = 0; c.ocupado = false; } })
+        .to(n, { avanza: 2.8, duration: 5, ease: 'sine.inOut' }, 0).to(n, { fuerza: 1, duration: .4 }, .4)
+        .to(n, { giro: Math.PI * 8, duration: 4, ease: 'sine.inOut' }, .4)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['break;', 'Ctrl + C', 'límite: 4 vueltas']), 'ambar', 1.2), 3.1).to(n, { fuerza: 0, duration: .5 }, 4.1)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['salió del bucle', 'mareado, pero estable', 'exit code 0']), 'verde', 1.6), 4.5);
+    },
+    // Se mete por una alcantarilla y sale por otra
+    redirigir(c) {
+      const r = c.r + c.carril, libre = a => carros.every(q => q === c || q.r !== c.r || Math.cos(q.ang - a) < Math.cos(.45)), va = [.8, .6, 1, .45, 1.2].find(d => libre(c.ang + c.sentido * d)) ?? .7, fin = c.ang + c.sentido * va;
+      const hueco = a => extras.boca(Math.sin(a) * r, Math.cos(a) * r, .36), una = hueco(c.ang), otra = hueco(fin);
+      otra.g.visible = false;
+      mensajes.decir(sobreCarro(c), enOrden(['302: redirigiendo', 'goto otra_calle', 'atajo.buscar()']), 'ambar', 1.5);
+      return tiempo({ onUpdate() { una.pintar(); otra.pintar(); pedir(); }, onComplete: () => { una.quitar(); otra.quitar(); c.ocupado = false; } })
+        .to(c, { y: .75, duration: .3, ease: 'power2.out' }, 0).to(una, { k: 1, duration: .4 }, 0)
+        .to(c, { cabeceo: -1.45, duration: .3, ease: 'sine.inOut' }, .2).to(c, { y: -.85, duration: .36, ease: 'power2.in' }, .42).to(c, { tam: .45, duration: .25 }, .45).to(una, { k: 0, duration: .35 }, .85)
+        .add(() => { otra.g.visible = true; otra.tiembla = true; c.ang = fin; c.cabeceo = 1.45; }, 1.25)
+        .add(() => { otra.tiembla = false; extras.chispas(isla, Math.sin(fin) * r, .1, Math.cos(fin) * r, '#9FB6D0', { cuantas: 12 }); }, 1.8).to(otra, { k: 1, duration: .4 }, 1.75)
+        .to(c, { y: 1.5, duration: .45, ease: 'power2.out' }, 1.85).to(c, { tam: 1, duration: .3 }, 1.9).to(c, { cabeceo: 0, duration: .6, ease: 'sine.inOut' }, 2.05).to(otra, { k: 0, duration: .3 }, 2.3)
+        .to(c, { y: .1, duration: .42, ease: 'power2.in' }, 2.3).to(c, { y: 0, duration: .25, ease: 'bounce.out' }, 2.72)
+        .add(() => mensajes.decir(sobreCarro(c), enOrden(['nueva ubicación: 200 OK', 'el atajo sí servía', 'ruta encontrada']), 'verde', 1.7), 2.4);
+    },
   };
   // El furgón frena y reparte: un sobre para cada uno de los tres edificios más cercanos
   function repartir(c) {
@@ -224,7 +271,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     tiempo({ onComplete: () => { c.ocupado = false; } }).to(c, { y: .16, duration: .13, yoyo: true, repeat: 1, ease: 'sine.out' });
     if (!--disparados) mensajes.decir(() => puntoMensaje(0, 3.4, 5.4), enOrden(['todos en su carril', 'tránsito restablecido', 'aterrizaje: 200 OK']), 'verde', 1.9);
   }
-  function suceso(c) { // pasan los cuatro, en orden
+  function suceso(c) { // pasan todos, en orden
     if (c.ocupado) return;
     if (c.correo) { c.ocupado = true; return repartir(c); }
     c.ocupado = true;
@@ -287,16 +334,17 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     [-.14, 0, .14].forEach((x, k) => [-1, 1].forEach(l => { const m = poner(new T.BoxGeometry(.035, .035, .2), negro, x, .06, l * .27); m.userData.fase = k * 2 + (l > 0 ? Math.PI : 0); patas.push(m); }));
     [-1, 1].forEach(l => { const m = poner(new T.CylinderGeometry(.009, .009, .2, 5), negro, .37, .24, l * .06); m.rotation.z = -.7; });
   }
-  let bug = null;
+  let bug = null, corteBug;
   const sobreBug = () => puntoMensaje(bicho.position.x, .75, bicho.position.z);
   function soltarBug() {
     if (bug) return false;
-    bug = { ang: Math.random() * 1.8 - .9 - isla.rotation.y, sentido: Math.random() < .5 ? 1 : -1, r: 7.85, // en la calle de afuera, del lado que se ve
-      tam: 0, vida: 8, atrapado: false, paso: 0 };
+    const p = extras.puerta(), tapa = p && extras.boca(p.x, p.z, .42);
+    if (!p) return false;
+    bug = { ang: p.a, sentido: Math.random() < .5 ? 1 : -1, r: 8.56, y: -.8, tam: 1.5, vida: 8, atrapado: true, paso: 0 }; // sale de la alcantarilla y se va por la calle de afuera
     isla.add(bicho);
-    gsap.to(bug, { tam: 1.5, duration: .5, ease: 'back.out(2)' });
+    tiempo({ onUpdate: () => tapa.pintar(), onComplete: () => tapa.quitar() }).set(tapa, { tiembla: true }, 0).set(tapa, { tiembla: false }, .6).to(tapa, { k: 1, duration: .45 }, .6)
+      .to(bug, { y: .5, duration: .32, ease: 'power2.out' }, .8).to(bug, { r: 7.85, duration: .55, ease: 'none' }, .95).to(bug, { y: 0, duration: .3, ease: 'bounce.out' }, 1.12).add(() => { bug.atrapado = false; if (mensajes.cabe(sobreBug(), 150)) mensajes.decir(sobreBug, enOrden(['hay un bug suelto', 'bug en la vía', 'en mi equipo sí funciona']), 'naranja', 2); }, 1.5).to(tapa, { k: 0, duration: .4 }, 1.6);
     moverBug(0);
-    if (mensajes.cabe(sobreBug(), 150)) mensajes.decir(sobreBug, enOrden(['hay un bug suelto', 'bug en la vía', 'en mi equipo sí funciona']), 'naranja', 2);
     return true;
   }
   function moverBug(dt) {
@@ -304,7 +352,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     if (!bug.atrapado) { bug.ang += bug.sentido * dt * .085; bug.paso += dt * 17; if ((bug.vida -= dt) < 0) atraparBug(); }
     if (!bug) return;
     const r = bug.r + Math.sin(bug.paso * .13) * .12;
-    bicho.position.set(Math.sin(bug.ang) * r, 0, Math.cos(bug.ang) * r);
+    bicho.position.set(Math.sin(bug.ang) * r, bug.y, Math.cos(bug.ang) * r); extras.aRas(corteBug, .02);
     bicho.rotation.set(0, bug.ang + (bug.sentido < 0 ? Math.PI : 0) + Math.sin(bug.paso * .13) * .25, 0);
     bicho.scale.setScalar(Math.max(.001, bug.tam));
     patas.forEach(m => { m.rotation.y = Math.sin(bug.paso + m.userData.fase) * .5; });
@@ -325,56 +373,27 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   function respaldar(i) {
     if (nublado) return;
     nublado = true;
-    const e = cuerpos[i], techo = e.y + e.alto, nube = new T.Group(), alto = techo + 2.1, blancoNube = new T.MeshLambertMaterial({ color: '#FFFFFF', emissive: '#5E83AD', transparent: true, opacity: .96 });
-    [[0, 0, 0, .4], [.42, -.06, .05, .3], [-.42, -.07, 0, .31], [.18, .2, -.05, .3], [-.18, .17, .08, .27], [.7, -.14, 0, .19], [-.7, -.14, .04, .2]].forEach(([x, y, z, t]) => { const m = new T.Mesh(new T.SphereGeometry(t, 18, 12), blancoNube); m.position.set(x, y, z); nube.add(m); });
+    const e = cuerpos[i], techo = e.y + e.alto, nube = new T.Group(), motas = [], alto = techo + 2.1, blancoNube = new T.MeshLambertMaterial({ color: '#FFFFFF', emissive: '#5E83AD', transparent: true, opacity: .96 });
+    [[0, 0, 0, .4], [.42, -.06, .05, .3], [-.42, -.07, 0, .31], [.18, .2, -.05, .3], [-.18, .17, .08, .27], [.7, -.14, 0, .19], [-.7, -.14, .04, .2]].forEach(([x, y, z, t]) => { const m = new T.Mesh(new T.SphereGeometry(t, 18, 12), blancoNube); m.position.set(x, y, z); m.userData.casa = m.position.clone(); nube.add(m); motas.push(m); });
     const datos = Array.from({ length: 7 }, (_, k) => { const m = new T.Mesh(new T.BoxGeometry(.13, .13, .13), new T.MeshBasicMaterial({ color: TONOS[k % 4] })); m.visible = false; isla.add(m); return m; });
-    const n = { x: -2.6, tam: 0, sube: 0 }, lugar = () => puntoMensaje(e.x, alto + .55, e.z);
+    const n = { x: -1.4, tam: 1.1, sube: 0, junta: 0, suelta: 0 }, lugar = () => puntoMensaje(e.x, alto + .55, e.z);
     isla.add(nube);
     const cabe = mensajes.cabe(lugar(), 170);
     tiempo({
       onUpdate() {
-        nube.position.set(e.x + n.x, alto + Math.sin(n.sube * 5) * .05, e.z); nube.scale.setScalar(Math.max(.001, n.tam));
+        nube.position.set(e.x + n.x, alto + Math.sin(n.sube * 5) * .05, e.z); nube.scale.setScalar(n.tam);
+        motas.forEach((m, k) => { const q = Math.min(1, Math.max(0, n.junta * 2 - k * .16)), lejos = (1 - q) * 1.6 + n.suelta * (1.6 + k % 3 * .5); m.position.copy(m.userData.casa).multiplyScalar(1 + lejos); m.position.y += n.suelta * (.3 + k % 4 * .25); m.scale.setScalar(Math.max(.001, q * (1 - n.suelta * .5))); });
+        blancoNube.opacity = .96 * (1 - n.suelta);
         datos.forEach((m, k) => { const q = Math.min(1, Math.max(0, n.sube * 1.9 - k * .14)); m.visible = q > 0 && q < 1; m.position.set(e.x + Math.sin(k * 2.2 + q * 5) * .2, techo + (alto - techo) * q, e.z + Math.cos(k * 1.7 + q * 5) * .2); m.rotation.set(q * 6, q * 5, 0); m.scale.setScalar(1 - q * .4); });
       },
       onComplete: () => { isla.remove(nube, ...datos); nublado = false; },
     })
-      .to(n, { x: 0, duration: 1.3, ease: 'sine.out' }, 0).to(n, { tam: 1.1, duration: .7, ease: 'back.out(1.5)' }, 0)
+      .to(n, { x: 0, junta: 1, duration: 1.4, ease: 'sine.out' }, 0) // los copos llegan de todos lados y se juntan
       .add(() => cabe && mensajes.decir(lugar, enOrden(['respaldo.subir()', 'nube.sincronizar()']), 'cielo', 1.7), 1)
       .to(n, { sube: 1, duration: 2.6, ease: 'none' }, 1.3)
       .to(n, { tam: 1.25, duration: .18, yoyo: true, repeat: 1 }, 3.7)
       .add(() => cabe && mensajes.decir(lugar, enOrden(['guardado en la nube', 'respaldo al 100 %']), 'verde', 1.7), 3.9)
-      .to(n, { x: 2.8, duration: 1.5, ease: 'sine.in' }, 4.8).to(n, { tam: 0, duration: .6, ease: 'power2.in' }, 5.7);
-  }
-
-  // ---------- El pato de goma: se le explica el código y el error aparece solo
-  let conPato = false;
-  function llamarPato(i) {
-    if (conPato) return;
-    conPato = true;
-    const e = cuerpos[i], techo = e.y + e.alto, pato = new T.Group(), n = { y: 5, tam: 0, aplasta: 0, cabeza: 0 };
-    const amarillo = new T.MeshLambertMaterial({ color: '#FFD02E' }), pico = new T.MeshLambertMaterial({ color: COLOR.naranja }), cabeza = new T.Group();
-    const poner = (padre, g, m, x, y, z) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); padre.add(q); return q; };
-    poner(pato, new T.SphereGeometry(.42, 24, 16), amarillo, 0, .34, 0).scale.set(1.2, .8, .95);
-    poner(pato, new T.ConeGeometry(.17, .36, 14), amarillo, -.5, .52, 0).rotation.z = .85;
-    [-1, 1].forEach(l => { poner(pato, new T.SphereGeometry(.22, 16, 10), amarillo, -.06, .4, l * .33).scale.set(1.2, .7, .5); });
-    cabeza.position.set(.26, .84, 0); pato.add(cabeza);
-    poner(cabeza, new T.SphereGeometry(.29, 22, 16), amarillo, 0, 0, 0);
-    poner(cabeza, new T.SphereGeometry(.13, 16, 10), pico, .3, -.04, 0).scale.set(1.25, .5, 1.1);
-    [-1, 1].forEach(l => poner(cabeza, new T.SphereGeometry(.045, 10, 8), negro, .2, .09, l * .16));
-    pato.rotation.y = -isla.rotation.y - .9; // de cara a quien mira
-    isla.add(pato);
-    const lugar = () => puntoMensaje(e.x, techo + 1.75, e.z);
-    tiempo({
-      onUpdate() { pato.position.set(e.x, techo + n.y, e.z); const t = Math.max(.001, n.tam * 1.05); pato.scale.set(t * (1 + n.aplasta * .3), t * (1 - n.aplasta * .35), t * (1 + n.aplasta * .3)); cabeza.rotation.z = n.cabeza; },
-      onComplete: () => { isla.remove(pato); conPato = false; },
-    })
-      .to(n, { tam: 1, duration: .3 }, 0).to(n, { y: 0, duration: 1.1, ease: 'bounce.out' }, 0)
-      .to(n, { aplasta: 1, duration: .09, yoyo: true, repeat: 1 }, .4)
-      .add(() => mensajes.decir(lugar, enOrden(['pato, te explico el código', 'pato, ¿por qué falla?']), 'blanco', 2.2), 1.2)
-      .to(n, { cabeza: .28, duration: .35, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.7)
-      .to(n, { aplasta: .8, duration: .13, yoyo: true, repeat: 3 }, 3.5)
-      .add(() => mensajes.decir(lugar, enOrden(['ah, ya vi el error', 'cuac: era la línea 42', 'gracias, pato']), 'verde', 2.2), 3.9)
-      .to(n, { y: 4, duration: .7, ease: 'power2.in' }, 6.6).to(n, { tam: 0, duration: .3 }, 7);
+      .to(n, { x: 1.2, suelta: 1, duration: 1.6, ease: 'sine.in' }, 5.2);
   }
 
   // ---------- Un ovni se lleva un carro y lo devuelve
@@ -382,7 +401,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   function abducir(c) {
     if (hayOvni || c.ocupado) return;
     hayOvni = c.ocupado = true;
-    const ovni = new T.Group(), casco = new T.MeshLambertMaterial({ color: '#C9D8EA' }), luces = [], n = { x: -9, y: 5.4, tam: 0, haz: 0 };
+    const ovni = new T.Group(), casco = new T.MeshLambertMaterial({ color: '#C9D8EA' }), luces = [], n = { x: 3.4, y: extras.CIELO, estira: 1, haz: 0 };
     const poner = (g, m, x, y, z) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); ovni.add(q); return q; };
     poner(new T.SphereGeometry(.85, 32, 12), casco, 0, 0, 0).scale.y = .26;
     poner(new T.SphereGeometry(.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: COLOR.verde, transparent: true, opacity: .85 }), 0, .12, 0);
@@ -393,13 +412,13 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     const decir = (texto, tono) => mensajes.cabe(arriba(), 190) && mensajes.decir(arriba, texto, tono, 1.9);
     tiempo({
       onUpdate() {
-        ovni.position.set(base.x + n.x, n.y + Math.sin(n.x) * .3, base.z); ovni.rotation.set(0, ovni.rotation.y + .05, -n.x * .02); ovni.scale.setScalar(Math.max(.001, n.tam));
-        haz.scale.y = Math.max(.01, n.y - .1); haz.material.opacity = n.haz * .3;
+        ovni.position.set(base.x + n.x, n.y + Math.sin(n.x) * .3, base.z); ovni.rotation.set(0, ovni.rotation.y + .05, -n.x * .02); ovni.scale.set(2 - n.estira > .25 ? 2 - n.estira : .25, n.estira, 2 - n.estira > .25 ? 2 - n.estira : .25);
+        haz.scale.y = Math.max(.01, n.y - .1); haz.visible = n.haz > 0; haz.material.opacity = n.haz * .3;
         luces.forEach((l, k) => l.scale.setScalar(.8 + .5 * Math.abs(Math.sin(ovni.rotation.y * 2 + k * .8))));
       },
       onComplete: () => { isla.remove(ovni); c.ocupado = hayOvni = false; },
     })
-      .to(n, { tam: 1, duration: .5 }, 0).to(n, { x: 0, duration: 1.5, ease: 'power2.out' }, 0)
+      .to(n, { y: 5.4, duration: 1.5, ease: 'power2.out' }, 0).to(n, { x: -2.8, duration: .4, ease: 'sine.inOut' }, .1).to(n, { x: 2, duration: .4, ease: 'sine.inOut' }, .5).to(n, { x: 0, duration: .5, ease: 'back.out(1.6)' }, .9) // baja en zigzag
       .to(n, { haz: 1, duration: .3 }, 1.5)
       .to(c, { y: 4.7, duration: 1.7, ease: 'sine.in' }, 1.8).to(c, { vuelta: Math.PI * 4, duration: 1.7, ease: 'sine.in' }, 1.8).to(c, { tam: 0, duration: .35 }, 3.2)
       .to(n, { haz: 0, duration: .25 }, 3.5)
@@ -410,7 +429,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
       .to(c, { y: 0, duration: 1.4, ease: 'sine.inOut' }, 5.9).to(c, { vuelta: 0, duration: 1.4, ease: 'sine.out' }, 5.9)
       .to(n, { haz: 0, duration: .25 }, 7.3)
       .add(() => mensajes.decir(sobreCarro(c), enOrden(['devuelto: 200 OK', '¿qué pasó anoche?']), 'verde', 1.8), 7.4)
-      .to(n, { x: 9, duration: 1.4, ease: 'power2.in' }, 7.6).to(n, { tam: 0, duration: .5 }, 8.5);
+      .to(n, { y: 4.9, estira: .6, duration: .35, ease: 'power2.out' }, 7.9).to(n, { estira: 1.75, duration: .2 }, 8.25).to(n, { y: extras.CIELO, duration: .5, ease: 'power3.in' }, 8.25); // toma impulso y desaparece hacia arriba
   }
 
   // ---------- Qué hay bajo el mouse: se cruza la mirada con cada carrito y cada edificio
@@ -440,23 +459,28 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     });
     return mejor;
   }
-  // El carro que está más cerca de quien mira, para que se vea lo que le pasa
-  const alFrente = new T.Vector3(), masCerca = () => carros.filter(c => !c.correo && !c.ocupado).map(c => [isla.localToWorld(alFrente.copy(c.malla.position)).z, c]).sort((a, b) => b[0] - a[0])[0]?.[1];
+  // El carro que está más cerca de quien mira, para que se vea lo que le pasa. Mejor uno de la calle de afuera: a esa no la tapan los edificios
+  const alFrente = new T.Vector3(), masCerca = () => carros.filter(c => !c.correo && !c.ocupado).map(c => [isla.localToWorld(alFrente.copy(c.malla.position)).z + (c.r > 7 ? 4 : 0), c]).sort((a, b) => b[0] - a[0])[0]?.[1];
   // Empieza un evento de la ciudad. Devuelve false si por ahora no se puede: se vuelve a intentar enseguida
   function lanzar(que) {
     if (que === 'bug') return soltarBug();
-    if (['carro', 'ovni', 'correo'].includes(que)) {
+    if (extras.solos[que]) return extras.solos[que]() !== false;
+    if (SUCESOS[que] || que === 'ovni' || que === 'correo') {
       const c = que === 'correo' ? correo : masCerca();
       if (!c || c.ocupado) return false;
-      que === 'ovni' ? abducir(c) : suceso(c);
+      if (!SUCESOS[que]) que === 'ovni' ? abducir(c) : suceso(c);
+      else { c.ocupado = true; SUCESOS[que](c); }
       return true;
     }
-    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1))); // las visitas, en techos despejados
-    if (!mensajes.cabe(puntoMensaje(cuerpos[i].x, cuerpos[i].alto + ({ nube: 2.6, pato: 1.75, ...extras.altos }[que] ?? .25), cuerpos[i].z), que === 'pato' ? 250 : 190)) return false; // quedaría tapado: se busca otro
-    ({ nube: respaldar, pato: llamarPato, edificio: resolver, ...extras })[que](i);
+    const alto = { nube: 2.6, ...extras.altos }[que] ?? .25;
+    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1) // las visitas, en techos despejados
+      && mensajes.cabe(puntoMensaje(cuerpos[k].x, cuerpos[k].alto + alto, cuerpos[k].z), que === 'pato' ? 250 : 190))); // y donde el mensaje no tape nada
+    if (i === undefined) return false;
+    ({ nube: respaldar, edificio: resolver, ...extras })[que](i);
     return true;
   }
-  const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, tiempo, poner, grupoDe });
+  const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, tiempo, poner, grupoDe, mitad, fundir, columnas, crearSignos, quitarSignos, signos, texturaSobre });
+  corteBug = extras.recortar(bicho);
   let senalado = [];
   return {
     bajo, centrifugar, lanzar,

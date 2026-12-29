@@ -73,14 +73,6 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
   });
   const haz = pieza(dron, new T.ConeGeometry(.85, 2.6, 28, 1, true), new T.MeshBasicMaterial({ color: COLOR.verde, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }), 0, -1.4);
 
-  // ---------- Cohete: cada despliegue sale a producción
-  const cohete = new T.Group(), azul = mate('#3F78B8');
-  pieza(cohete, new T.CylinderGeometry(.2, .24, .9, 20), blanco); pieza(cohete, new T.ConeGeometry(.2, .42, 20), naranja, 0, .66);
-  pieza(cohete, new T.CylinderGeometry(.215, .215, .1, 20), naranja, 0, -.18); pieza(cohete, new T.SphereGeometry(.09, 14, 10), azul, 0, .2, .17);
-  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, m = pieza(cohete, new T.BoxGeometry(.05, .36, .26), naranja, Math.sin(a) * .28, -.38, Math.cos(a) * .28); m.rotation.y = a; }
-  const fuego = pieza(cohete, new T.ConeGeometry(.15, .6, 16).rotateX(Math.PI), new T.MeshBasicMaterial({ color: COLOR.ambar }), 0, -.75);
-  const humo = Array.from({ length: 16 }, () => brillo('#DCE9F5', .8));
-
   // ---------- Paquete en paracaídas que suelta el globo
   const paquete = new T.Group();
   pieza(paquete, new T.BoxGeometry(.3, .26, .3), mate('#C08A52')); pieza(paquete, new T.BoxGeometry(.31, .27, .07), ambar);
@@ -97,7 +89,8 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
 
   // ---------- Quién pasa: giran alrededor de la torre, sin cruzar el texto
   const enVuelo = [];
-  const asomar = t => Math.min(1, t / .07, (1 - t) / .07);
+  // 1 al entrar y al salir, 0 mientras pasa: así llegan volando desde fuera de la pantalla y se pierden arriba
+  const lejos = t => Math.max(0, 1 - t / .11, (t - .89) / .11) ** 2, rumbo = t => (t < .5 ? -1 : 1) * Math.sqrt(lejos(t));
   const VIAJES = {
     avion() {
       const sentido = Math.random() < .5 ? 1 : -1, a0 = entre(0, 6.28), sube = entre(5.2, 7), texto = enOrden(LETREROS);
@@ -105,9 +98,9 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
       return { objeto: avion, dura: 17, alcance: .9, gracia: 2, truco(tocado) { // tirabuzón
         decir(encima(avion, .7), 'avion.girar()', 'cielo', 1.8, tocado);
       }, mover(t, reloj, g) {
-        const a = a0 + sentido * t * Math.PI * 3.1, r = 4.9 + Math.sin(t * 9) * .4;
-        avion.position.set(Math.sin(a) * r, sube + Math.sin(t * Math.PI) * 2.6 + Math.sin(g * Math.PI) * 1.1, Math.cos(a) * r);
-        avion.rotation.set(0, a + (sentido < 0 ? Math.PI : 0), 0);
+        const a = a0 + sentido * t * Math.PI * 3.1, fuera = lejos(t), r = 4.9 + Math.sin(t * 9) * .4 + fuera * 3;
+        avion.position.set(Math.sin(a) * r, sube + Math.sin(t * Math.PI) * 2.6 + Math.sin(g * Math.PI) * 1.1 + fuera * 25, Math.cos(a) * r);
+        avion.rotation.set(0, a + (sentido < 0 ? Math.PI : 0), rumbo(t) * .8);
         cuerpoAvion.rotation.x = sentido * -.26 + Math.sin(reloj * 1.7) * .05 + suave(g) * Math.PI * 4;
         helice.rotation.x = reloj * 26;
         const pos = lona.attributes.position;
@@ -115,7 +108,7 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
         pos.needsUpdate = true;
         const espalda = Math.cos(avion.rotation.y) < 0; // se está viendo la lona por detrás
         if (espalda !== alReves) { alReves = espalda; escribir(texto, espalda); }
-        avion.scale.setScalar(Math.max(.001, asomar(t) * .85));
+        avion.scale.setScalar(.85);
       } };
     },
     globo() {
@@ -129,10 +122,11 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
           .to(caida, { k: 1, duration: baja, ease: 'none' })
           .add(() => decir(encima(paquete, .9), 'entregado: 201 Created', 'verde', 1.9, tocado), baja - .3);
       }, mover(t, reloj, gr) {
-        g.position.set(Math.sin(a) * r + Math.sin(reloj * .5) * .35, 1.8 + t * 13.5, Math.cos(a) * r);
+        g.position.set(Math.sin(a) * r + Math.sin(reloj * .5) * .35, 1.8 + t * 27, Math.cos(a) * r);
         g.rotation.set(Math.sin(reloj * .7) * .05, t * 3 * giro * 2, Math.sin(reloj * .6) * .06);
         g.userData.llama.material.opacity = Math.min(1, Math.max(0, Math.sin(reloj * 2.1)) * .9 + Math.sin(gr * Math.PI));
-        g.scale.setScalar(Math.max(.001, asomar(t) * .92));
+        const aire = Math.min(1, t / .1), ancho = Math.max(.001, .92 * aire ** 1.6 * (1 + Math.sin(reloj * 9) * .07 * (1 - aire))); // se infla entre los edificios antes de subir
+        g.scale.set(ancho, Math.max(.001, .92 * suave(aire)), ancho);
       } };
     },
     pajaros() {
@@ -142,10 +136,11 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
         gsap.delayedCall(2.5, () => bandada.parent && decir(encima(bandada, .8), 'git merge bandada', 'verde', 1.6, tocado));
       }, mover(t, reloj, g) {
         const a = a0 + sentido * t * Math.PI * 2.7;
-        bandada.position.set(Math.sin(a) * 5.6, alto + Math.sin(t * 8) * .7, Math.cos(a) * 5.6);
-        bandada.rotation.set(0, a + (sentido < 0 ? Math.PI : 0), 0);
+        const fuera = lejos(t), r = 5.6 + fuera * 3;
+        bandada.position.set(Math.sin(a) * r, alto + Math.sin(t * 8) * .7 + fuera * 25, Math.cos(a) * r);
+        bandada.rotation.set(0, a + (sentido < 0 ? Math.PI : 0), rumbo(t) * .7);
         pajaros.forEach(p => { const b = Math.sin(reloj * 11 + p.userData.fase) * .75; p.userData.izq.rotation.x = -b; p.userData.der.rotation.x = b; p.position.y = Math.sin(reloj * 2 + p.userData.fase) * .1 + p.userData.rama * Math.sin(g * Math.PI) * .5; p.position.z = p.userData.z + p.userData.rama * Math.sin(g * Math.PI) * 1.5; });
-        bandada.scale.setScalar(Math.max(.001, asomar(t) * .8));
+        bandada.scale.setScalar(.8);
       } };
     },
     dron() {
@@ -154,28 +149,12 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
         decir(encima(dron, .6), 'dron.revisar(ciudad)', 'cielo', 1.7, tocado);
         gsap.delayedCall(2.6, () => dron.parent && decir(encima(dron, .6), 'todo en orden', 'verde', 1.5, tocado));
       }, mover(t, reloj, g) {
-        const a = a0 + sentido * t * Math.PI * 2.3, r = 4.7 + Math.sin(t * 13) * .7;
-        dron.position.set(Math.sin(a) * r, 4.4 + Math.sin(reloj * 1.3) * .18 - Math.sin(g * Math.PI) * .9, Math.cos(a) * r);
+        const a = a0 + sentido * t * Math.PI * 2.3, enTorre = suave(Math.min(1, t / .13, (1 - t) / .13)), r = (4.7 + Math.sin(t * 13) * .7) * enTorre; // despega de la torre y vuelve a ella
+        dron.position.set(Math.sin(a) * r, 4.4 + (1 - enTorre) * 3.7 + Math.sin(reloj * 1.3) * .18 * enTorre - Math.sin(g * Math.PI) * .9, Math.cos(a) * r);
         dron.rotation.set(Math.sin(reloj * 1.1) * .08, a + (sentido < 0 ? Math.PI : 0), -.16);
         helices.forEach((h, i) => { h.rotation.y = reloj * (i % 2 ? 31 : -31); });
         haz.material.opacity = Math.sin(g * Math.PI) * (.2 + Math.sin(reloj * 9) * .05);
-        dron.scale.setScalar(Math.max(.001, asomar(t) * .95));
-      } };
-    },
-    cohete() {
-      const a = alAzar([entre(-1.3, -.8), entre(.8, 1.5)]), x = Math.sin(a) * 5.4, z = Math.cos(a) * 5.4, rastro = [];
-      humo.forEach(h => { h.material.opacity = 0; escena.add(h); });
-      let aviso = 0;
-      return { objeto: cohete, dura: 7, alcance: .9, gracia: 1, truco() {}, alTerminar: () => humo.forEach(h => escena.remove(h)), mover(t, reloj) {
-        const k = Math.max(0, (t - .27) / .73), y = .9 + 17 * k * k, tiembla = t < .3 ? Math.sin(reloj * 60) * .025 : 0; // cuenta regresiva y despegue
-        if (!aviso) { aviso = 1; decir(() => new T.Vector3(x, 2.1, z), '3, 2, 1... deploy', 'ambar', 1.7); }
-        if (k > .42 && aviso === 1) { aviso = 2; decir(() => new T.Vector3(x, 2.4, z), 'en producción', 'verde', 1.8); }
-        cohete.position.set(x + tiembla + k * k * 1.6, y, z);
-        cohete.rotation.set(0, reloj * .8, -k * .16);
-        cohete.scale.setScalar(Math.max(.001, Math.min(1, t * 14)) * 1.05);
-        fuego.visible = t > .2; fuego.scale.set(1, .7 + Math.sin(reloj * 40) * .25 + k, 1);
-        rastro.unshift([cohete.position.x, y - 1, z]); rastro.length = Math.min(rastro.length, 100);
-        humo.forEach((h, i) => { const p = rastro[Math.min(rastro.length - 1, i * 6)]; h.position.set(p[0] + Math.sin(i * 2.4) * .12, Math.max(.2, p[1]), p[2]); h.scale.setScalar(.5 + i * .09); h.material.opacity = t > .2 ? (1 - i / 16) * .5 * Math.min(1, (1 - t) * 6) : 0; });
+        dron.scale.setScalar(Math.max(.001, .95 * Math.min(1, enTorre * 5)));
       } };
     },
   };
@@ -345,7 +324,7 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
         v.t += dt / v.dura;
         if (v.enGracia && (v.g += dt / v.gracia) >= 1) { v.g = 0; v.enGracia = false; }
         if (v.t > v.sola) hacerGracia(v);
-        if (v.t >= 1) { escena.remove(v.objeto); v.alTerminar?.(); enVuelo.splice(i, 1); } else v.mover(v.t, reloj, v.g);
+        if (v.t >= 1) { escena.remove(v.objeto); enVuelo.splice(i, 1); } else v.mover(v.t, reloj, v.g);
       }
       vecinas.forEach(v => {
         moverIsla(v, dt);

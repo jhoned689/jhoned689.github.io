@@ -6,6 +6,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
   lienzo.setAttribute('role', 'img');
   lienzo.setAttribute('aria-label', 'Ciudad circular en 3D con una torre de telecomunicaciones en el centro. Las flechas izquierda y derecha la giran.');
   const dibujante = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  dibujante.localClippingEnabled = true; // para lo que sale del piso o del agua
   portada.prepend(lienzo); // el planeta y el cielo se ponen después, delante en el código y detrás en pantalla
 
   // ---------- Medidas y colores
@@ -150,7 +151,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
   isla.add(ciudad);
 
   // Árboles del borde y de la plaza central
-  for (let a = 0; a < Math.PI * 2; a += .052) if (azar() > .28 && Math.abs(Math.sin(a * 3)) > .13) arboles.push([a, 8.42 + (azar() - .5) * .35, .13 + azar() * .1]);
+  for (let a = 0; a < Math.PI * 2; a += .052) if (azar() > .28 && Math.abs(Math.sin(a * 3)) > .24) arboles.push([a, 8.42 + (azar() - .5) * .35, .13 + azar() * .1]);
   for (let a = .2; a < Math.PI * 2; a += .35) if (Math.abs(Math.sin(a * 3)) > .4) arboles.push([a, 1.78, .12]);
   const bosque = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial(), arboles.length);
   arboles.forEach(([a, r, t], i) => {
@@ -326,7 +327,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
     [...lotes.values()].flat().forEach(m => m.removeFromParent());
     grupo.add(...nuevas);
   }
-  const vida = darVida({ T, isla, camara, cuerpos, geo, mensajes, brillo, COLOR, ALTO_TORRE, pedir: () => pedir(),
+  const vida = darVida({ T, isla, camara, cuerpos, geo, mensajes, brillo, COLOR, ALTO_TORRE, mitad, fundir, columnas, pedir: () => pedir(),
     puntoMensaje: (x, y, z) => { const q = enPantalla(v2.set(x, y, z)); return { x: q.x, y: q.y + lienzo.offsetTop }; } });
   // Con los carritos en marcha se dibuja siempre, pero solo mientras la portada está a la vista
   let aLaVista = true;
@@ -351,14 +352,16 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
   };
   const cielo = darCielo({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas: zonasLibres, mensajes, fundir,
     enPantalla: (p, enLienzo) => { v2.copy(p).project(camara); return { x: (v2.x + 1) / 2 * vista.W, y: (1 - v2.y) / 2 * vista.H + (enLienzo ? 0 : lienzo.offsetTop) }; } });
-  // Lo que va pasando sin que nadie toque nada: siempre en este orden, uno cada 10 segundos, y vuelve a empezar
-  const AGENDA = ['avion', 'pato', 'correo', 'pulpo', 'globo', 'edificio', 'cafe', 'ovni', 'bug', 'estrellas', 'gato', 'cohete', 'carro', 'serpiente', 'pajaros', 'nube', 'dino', 'dron', 'edificio', 'apagon', 'carro'], DEL_CIELO = ['avion', 'globo', 'cohete', 'pajaros', 'dron'];
-  let sigue = 0, faltan = 11, intentos = 0;
+  // Lo que va pasando sin que nadie toque nada: siempre en este orden, uno cada 8 segundos, y vuelve a empezar.
+  // Se recuerda por dónde iba: quien vuelve a entrar ve los que siguen
+  const AGENDA = ['avion', 'pato', 'clonar', 'dino', 'correo', 'fantasma', 'cohete', 'bucle', 'pulpo', 'bomberos', 'pantalla', 'globo', 'gato', 'redirigir', 'edificio', 'firewall', 'ovni', 'arbol', 'bug', 'ordenar', 'volar', 'serpiente', 'cafe', 'helicoptero', 'pajaros', 'phishing', 'comprimir', 'estrellas', 'nube', 'explotar', 'lluvia', 'dron', 'edificio', 'reprogramar', 'apagon', 'turbo'], DEL_CIELO = ['avion', 'globo', 'pajaros', 'dron'];
+  const memoria = { leer() { try { return +localStorage.getItem('evento') || 0; } catch { return 0; } }, guardar(n) { try { localStorage.setItem('evento', n); } catch { /* sin permiso: empieza desde el principio */ } } };
+  let sigue = memoria.leer(), faltan = 10, intentos = 0;
   function seguirAgenda(dt) {
     if ((faltan -= dt) > 0) return;
     const que = AGENDA[sigue % AGENDA.length], salio = (DEL_CIELO.includes(que) ? cielo : vida).lanzar(que);
-    if (!salio && intentos++ < 20) { faltan = .4; return; }
-    sigue++; intentos = 0; faltan = 10;
+    if (!salio && intentos++ < 8) { faltan = .4; return; }
+    memoria.guardar(++sigue % AGENDA.length); intentos = 0; faltan = 8;
   }
   let vivo = false, pedido = false, arrastre = null, antes = 0, lentos = 0, rapidez = 0;
   function cuadro(ahora) {
