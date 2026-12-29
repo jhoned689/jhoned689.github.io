@@ -59,7 +59,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
   isla.add(suelo, base, borde);
 
   // ---------- Edificios: una sola malla instanciada; las ventanas se dibujan en el sombreador
-  const PLAZA = { angulo: .62, medio: .3 }; // sector libre para el tablero
+  const PLAZA = { angulo: .62, medio: .3, r: 6.87 }; // sector libre para el tablero: cabe entre dos calles, sin tapar ninguna
   const cuerpos = [], arboles = [];
   const TONOS = ['#2B5C96', '#356AA8', '#244F83', '#3F78B8'];
   const poner = (angulo, r, ancho, fondo, alto, y, tono, dist = r) => cuerpos.push({ x: Math.sin(angulo) * r, z: Math.cos(angulo) * r, angulo, ancho, fondo, alto, y, tono, dist });
@@ -88,6 +88,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
       }
     }
   });
+  [[-.22, 4.6], [-.2, 5.3], [-.06, 4.95], [.05, 5.4], [.08, 4.5], [.2, 5.2], [.23, 4.7]].forEach(([a, r], k) => arboles.push([PLAZA.angulo + a, r, .17 + k % 3 * .04])); // parque frente al tablero
   const geo = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0);
   const n = cuerpos.length, tam = new Float32Array(n * 3), tonos = new Float32Array(n * 3), datos = new Float32Array(n * 3);
   const materialCiudad = new T.ShaderMaterial({
@@ -161,9 +162,9 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
 
   // ---------- Tablero: cinco columnas en su propia plaza
   const tablero = new T.Group(), columnas = [];
-  tablero.position.set(Math.sin(PLAZA.angulo) * 5.9, 0, Math.cos(PLAZA.angulo) * 5.9);
+  tablero.position.set(Math.sin(PLAZA.angulo) * PLAZA.r, 0, Math.cos(PLAZA.angulo) * PLAZA.r);
   tablero.rotation.y = PLAZA.angulo;
-  const losa = new T.Mesh(new T.BoxGeometry(3.05, .12, 1.15), new T.MeshLambertMaterial({ color: COLOR.acero }));
+  const losa = new T.Mesh(new T.BoxGeometry(2.84, .12, 1), new T.MeshLambertMaterial({ color: COLOR.acero }));
   losa.position.y = .06;
   tablero.add(losa);
   [.95, 1.45, 1.2, 1.8, 2.35].forEach((h, i) => {
@@ -385,7 +386,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
   const enPantalla = punto => { isla.localToWorld(v.copy(punto)).project(camara); return { x: (v.x + 1) / 2 * vista.W, y: (1 - v.y) / 2 * vista.H }; };
 
   // ---------- La ciudad se explica sola: responde donde está el mouse y se arrastra desde cualquier punto
-  const centroTablero = new T.Vector3(Math.sin(PLAZA.angulo) * 5.9, 1, Math.cos(PLAZA.angulo) * 5.9);
+  const centroTablero = new T.Vector3(Math.sin(PLAZA.angulo) * PLAZA.r, 1, Math.cos(PLAZA.angulo) * PLAZA.r);
   let objeto = null; // carrito o edificio bajo el mouse
   function bajoElMouse(e) {
     objeto = null;
