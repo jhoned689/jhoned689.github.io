@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jhon Riveros | Ingeniero de Automatización y Desarrollo</title>
+<meta name="description" content="Hoja de vida de Jhon Edwin Riveros García: desarrollo de software y automatización de procesos con Python, JavaScript y Power Platform.">
+<link rel="canonical" href="https://jhoned689.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://jhoned689.github.io/">
+<meta property="og:title" content="Jhon Riveros | Ingeniero de Automatización y Desarrollo">
+<meta property="og:description" content="Aplicaciones, automatización de procesos e integraciones. Mira mi trabajo en acción.">
+<meta property="og:image" content="https://jhoned689.github.io/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E2340">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E2340'/%3E%3Cpath d='M16 10l-6 17M16 10l6 17M13.500 17h5M11.500 23h9' stroke='%23fff' stroke-width='2.400' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7.500' r='3.500' fill='%23F0500F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js"}}</script>
+<script>
+// Portada 3D solo en pantallas grandes con gráficos por hardware, sin ahorro de datos ni movimiento reducido
+if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData &&
+  document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })) document.documentElement.classList.add('en3d');
+</script>
+</head>
+<body>
+<nav class="en-inicio" aria-label="Principal">
+  <a class="marca" href="#inicio"><b>Jhon Riveros</b><span>Ingeniero de Automatización y Desarrollo</span></a>
+  <a class="boton" href="#contacto">Contacto</a>
+  <a class="boton lleno" href="Jhon-Riveros-hoja-de-vida.pdf" download aria-label="Descargar PDF"><span>Descargar&nbsp;</span>PDF</a>
+</nav>
+
+<main>
+<header class="portada bloque" id="inicio">
+  <svg id="ciudad" role="img" aria-label="Ciudad de noche con una torre de telecomunicaciones"></svg>
+  <div class="ancho">
+    <div class="intro">
+      <h1>Jhon Edwin Riveros García</h1>
+      <p class="cargo">Ingeniero de Automatización y Desarrollo</p>
+      <p>Desarrollo software para pequeñas, medianas y grandes empresas: aplicaciones, sistemas POS, integraciones y tableros, con Python, JavaScript, SQL y Power Platform. En Optimacom S.A.S. lidero proyectos para Claro Colombia, desde los requerimientos hasta el soporte.</p>
+      <p>Vengo de las telecomunicaciones: trabajé más de cuatro años en campo, calidad y proyectos. Conozco la operación y hago software que el equipo sí usa. Uso metodologías ágiles: cumplo el rol de Scrum Master y organizo los proyectos en GitHub.</p>
+      <div class="acciones">
+        <a class="boton" href="https://www.linkedin.com/in/jhon-riveros-b4737212a/" target="_blank" rel="noopener">Escribirme por LinkedIn</a>
+        <a class="boton claro" href="https://github.com/jhoned689">Ver GitHub</a>
+      </div>
+      <p class="lugar">Bogotá, Colombia</p>
+    </div>
+    <div class="editor">
+      <div class="barra-editor"><span>lanzar.py</span><b class="sello" aria-hidden="true">Compilado</b><button type="button" data-orden="ejecutar">Ejecutar</button></div>
+      <ol class="codigo" aria-label="Programa de ejemplo: cada línea mueve algo en la ciudad">
+          <li><button type="button" class="renglon"><code class="cod"><b>def</b> <u>lanzar</u>(idea):</code></button></li>
+          <li><button type="button" class="renglon" data-paso="validar"><code class="cod dentro">codigo = <u>programar</u>(idea)</code><span class="nota">Idea en código</span></button></li>
+          <li><button type="button" class="renglon" data-paso="enviar"><code class="cod dentro">torre.<u>transmitir</u>(codigo)</code><span class="nota">Señal en la torre</span></button></li>
+          <li><button type="button" class="renglon" data-paso="conectar"><code class="cod dentro">mundo.<u>conectar</u>()</code><span class="nota">Mundo conectado</span></button></li>
+          <li><button type="button" class="renglon" data-paso="actualizar"><code class="cod dentro">tablero.<u>medir</u>(impacto)</code><span class="nota">Impacto a la vista</span></button></li>
+          <li><button type="button" class="renglon" data-paso="notificar"><code class="cod dentro">ciudad.<u>responder</u>()</code><span class="nota">Mensajes en vivo</span></button></li>
+      </ol>
+      <div class="consola">
+        <p id="respuesta" role="status">Elige una línea o escribe un comando</p>
+        <form><label for="orden" aria-label="Comando">$</label><input id="orden" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ver desarrollo"></form>
+        <div class="ordenes"><button type="button" data-orden="ver desarrollo">ver desarrollo</button><button type="button" data-orden="ver proyectos">ver proyectos</button><button type="button" data-orden="ver teleco">ver teleco</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="bloque" id="resultados"><div class="ancho">
+  <div class="resultados">
+    <div>
+      <h2>De un mes a dos semanas</h2>
+      <p>El mismo proceso, antes y después de automatizar revisiones, aprobaciones y reportes. Hoy tarda entre una y dos semanas.</p>
+      <div class="carrera">
+        <div class="carril">
+          <p><b>Sin automatizar</b><span class="estado">Termina en un mes</span></p>
+          <div class="via-tiempo"><svg class="figura persona-a-mano" viewBox="-30 0 84 62" aria-hidden="true"></svg></div>
+        </div>
+        <div class="carril automatizado">
+          <p><b>Automatizado</b><span class="estado">Termina en 2 semanas</span></p>
+          <div class="via-tiempo"><span class="libre">¡Terminé! Unas 2 semanas menos</span><svg class="figura robot" viewBox="0 0 60 62" aria-hidden="true"></svg></div>
+        </div>
+        <div class="escala-semanas" aria-hidden="true"><span>Semana 1</span><span>2</span><span>3</span><span>4</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Cerca de <span id="cuenta">1.000</span> personas</h2>
+      <p>de equipos internos y aliados registran, aprueban y consultan su trabajo en las aplicaciones y los flujos que desarrollo.</p>
+      <div class="pantallas">
+        <div class="pantalla registrar"><b>Registrar</b><div><i></i><i></i><i></i><u></u></div></div>
+        <div class="pantalla aprobar"><b>Aprobar</b><div><i></i><i></i><svg viewBox="0 0 90 34" aria-hidden="true"><path pathLength="1" d="M4 25C14 3 21 2 19 17S12 32 22 20 33 10 34 19 41 25 46 15 54 14 55 20 68 23 72 14 80 16 87 11"/></svg><em></em></div></div>
+        <div class="pantalla consultar"><b>Consultar</b><div><i></i><i></i><i></i><i></i></div></div>
+        <span class="viajero" aria-hidden="true"></span>
+      </div>
+      <div class="pies"><p>La fecha se pone sola</p><p>El aviso llega por Teams</p><p>El tablero se actualiza</p></div>
+    </div>
+  </div>
+  <h3 class="titulo-cambios">Qué cambió</h3>
+  <ul class="cambios">
+    <li><div class="previo"><h4>Casos</h4><p><b>Antes:</b> <s>Estados y fechas a mano</s></p></div><div class="actual"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M5 10h30v20H5zM5.5 11 20 22.500 34.500 11M27 26l3 3 5-6"/></svg><p><b>Ahora</b>Fechas automáticas y aviso por correo</p></div></li>
+    <li><div class="previo"><h4>Aprobaciones</h4><p><b>Antes:</b> <s>Firmas entre varias áreas</s></p></div><div class="actual"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M10 5h20v30H10zM15 12h10M15 17h6M15 25l4 4 7-8"/></svg><p><b>Ahora</b>Carga masiva y avisos en Teams</p></div></li>
+    <li><div class="previo"><h4>Reportes</h4><p><b>Antes:</b> <s>Excel armado a mano</s></p></div><div class="actual"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M4 8h8c8 0 5 12 13 12h10M4 20h31M4 32h8c8 0 5-12 13-12M30 15l5 5-5 5"/></svg><p><b>Ahora</b>Scripts que validan y unen los datos</p></div></li>
+    <li><div class="previo"><h4>Revisión técnica</h4><p><b>Antes:</b> <s>Evidencias una por una</s></p></div><div class="actual"><svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M17 28a11 11 0 1 0 0-22 11 11 0 0 0 0 22zM25 25l10 10M17 11v7M17 22.500v.100"/></svg><p><b>Ahora</b>Reglas e IA que marcan inconsistencias</p></div></li>
+  </ul>
+</div></section>
+
+<div class="tren"><div class="ventanilla"><div class="vagones">
+<section class="auto bloque" id="automatizacion">
+  <div class="ancho">
+    <h2>Automatización</h2>
+    <p class="entrada">Tomo procesos manuales y los convierto en software. Los describo de forma general por confidencialidad. Toca una tarjeta o deja el cursor encima para ver cómo lo resolví.</p>
+    <div class="soluciones">
+      <article>
+        <div class="demo casos" aria-hidden="true"><div class="hilo"><i></i><p><u></u>Registrado<em>Lun</em></p><p><u></u>En revisión<em>Mié</em></p><p><u></u>Cerrado<em>Vie</em></p></div><div class="buzon"><svg class="sobre" viewBox="0 0 30 22"><rect x="1.500" y="1.500" width="27" height="19" rx="3"/><path d="M3 4l12 9 12-9"/></svg><b>1</b><b>2</b><b>3</b></div><svg class="carta" viewBox="0 0 30 22"><rect x="1.500" y="1.500" width="27" height="19" rx="3"/><path d="M3 4l12 9 12-9"/></svg><svg class="carta" viewBox="0 0 30 22"><rect x="1.500" y="1.500" width="27" height="19" rx="3"/><path d="M3 4l12 9 12-9"/></svg><svg class="carta" viewBox="0 0 30 22"><rect x="1.500" y="1.500" width="27" height="19" rx="3"/><path d="M3 4l12 9 12-9"/></svg></div>
+        <div><h3>Seguimiento de casos</h3><p>Modelo el ciclo de cada caso: estados, fechas y avisos automáticos.</p></div>
+        <div class="detalle" id="detalle-casos"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Los estados y las fechas se llevaban a mano.</p><p><b>Mi solución.</b> Modelé el caso en Power Apps sobre SharePoint. Cada cambio guarda la fecha y dispara un flujo que avisa por correo.</p><p><b>El resultado.</b> Trazabilidad sin trabajo manual.</p></div><p class="con">Power Apps, Power Automate, SharePoint</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-casos">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo firma" aria-hidden="true"><div class="hoja"><i></i><i></i><i></i><svg viewBox="0 0 160 50"><path pathLength="1" d="M6 36C22 4 34 2 30 26S18 48 34 30 52 14 54 28 66 36 74 22 86 20 88 30 108 34 116 20 130 24 154 16"/></svg></div><span class="aviso">Aprobado</span></div>
+        <div><h3>Firmas y aprobaciones</h3><p>Automatizo rutas de firmas, desde la carga masiva hasta los avisos en Teams.</p></div>
+        <div class="detalle" id="detalle-firma"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Cada documento pasaba por varias áreas y aliados.</p><p><b>Mi solución.</b> Hice una app con carga masiva y flujos que avisan en Teams cada firma pendiente y envían un resumen semanal.</p><p><b>El resultado.</b> Cada responsable ve qué le falta por firmar.</p></div><p class="con">Power Apps, Power Automate, Teams</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-firma">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo union" aria-hidden="true"><div class="fuentes"><i></i><i></i><i></i></div><div class="hoja"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div><h3>Consolidación de reportes</h3><p>Programo scripts en Python que validan y unen varias fuentes en un reporte.</p></div>
+        <div class="detalle" id="detalle-union"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Cada persona armaba su reporte en Excel.</p><p><b>Mi solución.</b> Programé un proceso que lee varias fuentes, valida los datos, guarda un respaldo y genera el archivo final.</p><p><b>El resultado.</b> Un reporte sin digitación manual.</p></div><p class="con">Python, Excel, VBA</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-union">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo revision" aria-hidden="true"><div class="hoja"><i></i><i></i><i class="mal"></i><i></i><i></i><b></b></div><span class="aviso">Inconsistencia</span></div>
+        <div><h3>Revisión de documentación</h3><p>Creo motores de reglas que auditan documentos con apoyo de IA.</p></div>
+        <div class="detalle" id="detalle-revision"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Las evidencias se revisaban una por una.</p><p><b>Mi solución.</b> Hice un motor de reglas que audita documentos en cola y arma el informe. La IA ayuda a marcar inconsistencias.</p><p><b>El resultado.</b> El mismo criterio en todos los casos.</p></div><p class="con">Python, IA generativa</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-revision">Ver cómo lo resolví</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="letras" style="--de:var(--bruma);--a:var(--blanco)" aria-hidden="true"><span class="n" style="--y:8%;--t:2.6vw;--v:34vw">import tableros</span><span class="t" style="--y:23%;--t:1.8vw;--v:-12vw">datos.validar()</span><span class="t" style="--y:36%;--t:3.4vw;--v:58vw">solucion.construir()</span><span class="n" style="--y:53%;--t:2.1vw;--v:16vw">for sitio in sitios:</span><span class="t" style="--y:66%;--t:2.8vw;--v:44vw">api.conectar(sql)</span><span class="n" style="--y:82%;--t:2vw;--v:-6vw">def entregar():</span></div>
+
+<section class="auto bloque" id="desarrollo">
+  <div class="ancho">
+    <h2>Desarrollo</h2>
+    <p class="entrada">Soluciones a la medida: diseño los datos, programo la lógica y me encargo de la entrega y el soporte.</p>
+    <div class="soluciones">
+      <article>
+        <div class="demo tablero"><div class="filtros" role="group" aria-label="Filtro de ejemplo"><button type="button" aria-pressed="true">Todo</button><button type="button" aria-pressed="false">Zona A</button><button type="button" aria-pressed="false">Zona B</button></div><div class="columnas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div><h3>Tableros de seguimiento</h3><p>Hago tableros web con filtros, exportación a Excel y publicación automática.</p></div>
+        <div class="detalle" id="detalle-tablero"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Había que consolidar el avance de muchos sitios.</p><p><b>Mi solución.</b> Creé un tablero web con filtros y exportación, más un script en Python que procesa y publica los datos nuevos.</p><p><b>El resultado.</b> Todos ven la misma información.</p></div><p class="con">Python, JavaScript, HTML y CSS</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-tablero">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo escritorio" aria-hidden="true"><p>Pruebas automatizadas<b>Listo</b></p><p>Instalador<b>Listo</b></p><p>Actualización<b>Instalada</b></p><div class="avance"><i></i></div></div>
+        <div><h3>Herramientas de escritorio</h3><p>Programo aplicaciones para Windows con pruebas y actualización automáticas.</p></div>
+        <div class="detalle" id="detalle-escritorio"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Faltaba una herramienta propia para las tareas repetitivas.</p><p><b>Mi solución.</b> Hago programas que trabajan en paralelo, siguen si falla un registro y buscan solos la versión nueva.</p><p><b>El resultado.</b> Se usan sin instalar nada más.</p></div><p class="con">Python, Git, Playwright</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-escritorio">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo api" aria-hidden="true"><span class="nodo">API</span><span class="nodo">SQL</span><i class="linea"></i><i class="dato"></i><i class="dato"></i><i class="dato"></i><span class="aviso">Datos sincronizados</span></div>
+        <div><h3>Integraciones y datos</h3><p>Integro sistemas con APIs REST y SQL Server, y llevo los datos a Power BI.</p></div>
+        <div class="detalle" id="detalle-api"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Los datos estaban repartidos en varios sistemas.</p><p><b>Mi solución.</b> Conecto los sistemas por APIs REST, ordeno los datos en SQL Server y publico los indicadores en Power BI.</p><p><b>El resultado.</b> Datos listos para analizar.</p></div><p class="con">APIs, SQL Server, Power BI</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-api">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo sitio" aria-hidden="true"><div class="ventana"><b></b><i></i><i></i><i></i><i></i></div><span class="aviso">Plugin activo</span></div>
+        <div><h3>Sitios web</h3><p>Personalizo WordPress y programo plugins a medida para cada empresa.</p></div>
+        <div class="detalle" id="detalle-sitio"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Los plugins comunes no siempre cubren lo que pide el negocio.</p><p><b>Mi solución.</b> Ajusto el sitio y programo plugins propios para sumar esas funciones.</p><p><b>El resultado.</b> Cada sitio hace lo que la empresa pidió.</p></div><p class="con">WordPress, JavaScript</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-sitio">Ver cómo lo resolví</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="letras" style="--de:var(--blanco);--a:var(--rosa)" aria-hidden="true"><span class="t" style="--y:9%;--t:2.5vw;--v:40vw">const app = express()</span><span class="n" style="--y:25%;--t:1.9vw;--v:-10vw">permisos(rol)</span><span class="t" style="--y:38%;--t:3.2vw;--v:60vw">app.use('/ventas', pos)</span><span class="n" style="--y:55%;--t:2.1vw;--v:14vw">await sincronizar()</span><span class="t" style="--y:69%;--t:2.8vw;--v:46vw">app.listen(puerto)</span><span class="n" style="--y:84%;--t:2vw;--v:-8vw">export default</span></div>
+
+<section class="auto bloque" id="plataformas">
+  <div class="ancho">
+    <h2>Plataformas y aplicaciones</h2>
+    <p class="entrada">Sistemas completos, desde la base de datos hasta la pantalla y la seguridad.</p>
+    <div class="soluciones">
+      <article>
+        <div class="demo modulos" aria-hidden="true"><div class="menu"><i></i><i></i><i></i><i></i></div><div class="piezas"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div><h3>Plataformas web</h3><p>Hago plataformas completas en Node.js y PostgreSQL, con permisos por rol.</p></div>
+        <div class="detalle" id="detalle-modulos"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Varias áreas necesitaban trabajar en un mismo sistema.</p><p><b>Mi solución.</b> Programo el servidor, la base de datos y las pantallas. Valido los permisos en el servidor, por rol y por módulo.</p><p><b>El resultado.</b> Una sola plataforma para varias áreas.</p></div><p class="con">Node.js, Express, PostgreSQL</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-modulos">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo movil" aria-hidden="true"><div class="equipo"><b class="sin">Sin conexión</b><b class="con-red">Sincronizado</b><i></i><i></i><i></i></div></div>
+        <div><h3>Apps móviles y sin conexión</h3><p>Creo apps que siguen funcionando sin señal y sincronizan al volver la red.</p></div>
+        <div class="detalle" id="detalle-movil"><div class="detalle-cuerpo"><div><p><b>El problema.</b> En campo la señal va y viene.</p><p><b>Mi solución.</b> La app guarda cada registro en el equipo y lo envía al volver la conexión, sin duplicarlo.</p><p><b>El resultado.</b> El trabajo no para por falta de red.</p></div><p class="con">Flutter, Android, PWA</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-movil">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo caja" aria-hidden="true"><div class="recibo"><i></i><i></i><i></i><i></i><b>Total</b></div><span class="aviso">Venta registrada</span></div>
+        <div><h3>Sistemas POS y de ventas</h3><p>Desarrollo sistemas POS para pequeñas, medianas y grandes empresas.</p></div>
+        <div class="detalle" id="detalle-caja"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Las ventas, el inventario y los clientes se manejan por separado.</p><p><b>Mi solución.</b> Reúno caja, inventario, compras, clientes y órdenes en un solo sistema, con roles y registro de auditoría.</p><p><b>El resultado.</b> Se instala en el equipo y se actualiza solo.</p></div><p class="con">Python, FastAPI, SQLAlchemy</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-caja">Ver cómo lo resolví</button>
+      </article>
+      <article>
+        <div class="demo acceso" aria-hidden="true"><div class="clave"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="aviso">Acceso permitido</span></div>
+        <div><h3>Seguridad y acceso</h3><p>Protejo el acceso con segundo factor, permisos en el servidor y pruebas.</p></div>
+        <div class="detalle" id="detalle-acceso"><div class="detalle-cuerpo"><div><p><b>El problema.</b> Hay que controlar quién entra y qué puede hacer.</p><p><b>Mi solución.</b> Uso segundo factor, llaves de acceso, límite de intentos y permisos validados en el servidor.</p><p><b>El resultado.</b> Cada cambio pasa por pruebas antes de publicarse.</p></div><p class="con">JWT, WebAuthn, GitHub Actions</p></div></div>
+        <button type="button" class="ver" aria-expanded="false" aria-controls="detalle-acceso">Ver cómo lo resolví</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+</div></div></div>
+
+<section class="experiencia bloque lados" id="experiencia" data-lado="desarrollo">
+  <div class="cambio" role="group" aria-label="Experiencia: elegir lado"><button type="button" data-ir="teleco" aria-pressed="false">Telecomunicaciones</button><button type="button" data-ir="desarrollo" aria-pressed="true">Desarrollo</button></div>
+  <div class="lado" data-lado="teleco">
+    <button type="button" class="pestana" data-ir="teleco">Telecomunicaciones</button>
+    <div class="contenido-lado">
+      <h2>Experiencia en telecomunicaciones</h2>
+      <div class="eje" role="group" aria-label="Línea de tiempo: elige un empleo">
+        <svg class="onda" aria-hidden="true" viewBox="0 0 1200 40" preserveAspectRatio="none"><path class="base" pathLength="1" d="M0 20q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0q12.5 -34 25 0q12.5 34 25 0"/><path class="viva"/></svg>
+        <button type="button" style="left:1.92%;width:12.16%" aria-pressed="false" aria-label="Técnico Instalador, Feb 2016 – nov 2016"></button><button type="button" style="left:24.0%;width:12.16%" aria-pressed="false" aria-label="Practicante en Proyectos, Jul 2017 – abr 2018"></button><button type="button" style="left:48.8%;width:14.56%" aria-pressed="false" aria-label="Gerente Operacional, Ene 2019 – dic 2019"></button><button type="button" style="left:65.44%;width:5.12%" aria-pressed="false" aria-label="Documentador de Calidad, Feb 2020 – may 2020"></button><button type="button" style="left:75.04%;width:9.28%" aria-pressed="false" aria-label="Técnico de Mantenimiento, Sep 2020 – abr 2021"></button><button type="button" style="left:84.96%;width:14.24%" aria-pressed="false" aria-label="Quality Manager, Abr 2021 – mar 2022"></button>
+        <span style="left:0.0%">2016</span><span style="left:16.0%">2017</span><span style="left:32.0%">2018</span><span style="left:48.0%">2019</span><span style="left:64.0%">2020</span><span style="left:80.0%">2021</span><span style="left:96.0%">2022</span>
+      </div>
+      <ul class="empleos">
+        <li><h3>Técnico Instalador</h3><p class="empresa">DICSE</p><p class="fecha">Feb 2016 – nov 2016</p><p>Hice instalaciones eléctricas residenciales y empresariales.</p></li>
+        <li><h3>Practicante en Proyectos</h3><p class="empresa">OSC Telecoms, para Nokia</p><p class="fecha">Jul 2017 – abr 2018</p><p>Di soporte remoto en proyectos Core, Altiostar y Drive Test, y configuré switches y routers.</p></li>
+        <li><h3>Gerente Operacional</h3><p class="empresa">Cerebro Tecnológico</p><p class="fecha">Ene 2019 – dic 2019</p><p>Diseñé y mantuve redes LAN, WLAN y VLAN, servidores y máquinas virtuales. Di soporte en sitio y por mesa de ayuda.</p></li>
+        <li><h3>Documentador de Calidad</h3><p class="empresa">OSC Telecoms</p><p class="fecha">Feb 2020 – may 2020</p><p>Hice reportes de incidencias, estadísticas y auditorías de redes 2G, 3G y LTE.</p></li>
+        <li><h3>Técnico de Mantenimiento</h3><p class="empresa">Woden Colombia</p><p class="fecha">Sep 2020 – abr 2021</p><p>Configuré módems y decodificadores en ADSL, HFC y fibra, con pruebas LAN y WLAN.</p></li>
+        <li><h3>Quality Manager</h3><p class="empresa">OSC Telecoms (Top Solutions Group), para Tigo y Huawei</p><p class="fecha">Abr 2021 – mar 2022</p><p>Elaboré y revisé documentación TSS, QC y ATP para UMTS, LTE y AWS, y controlé la calidad en sitio.</p></li>
+      </ul>
+    </div>
+  </div>
+  <div class="lado" data-lado="desarrollo">
+    <button type="button" class="pestana" data-ir="desarrollo">Desarrollo</button>
+    <div class="contenido-lado">
+      <div class="cabeza-dev">
+        <div><h2>Experiencia en desarrollo</h2>
+        <div class="puesto"><h3>Ingeniero de Automatización de Procesos</h3><p><b>Optimacom S.A.S., para Claro Colombia</b><br>Mar 2022 – actualidad. Entré como Controller de Proyecto y pasé a desarrollar y liderar proyectos de software.</p></div></div>
+        <div class="taller"><p><b>$</b> <span>git switch aplicaciones</span></p><div class="escenas" role="group" aria-label="Elegir una escena"><button type="button" aria-label="Aplicaciones"></button><button type="button" aria-label="Procesos más cortos"></button><button type="button" aria-label="Reportes en Python"></button><button type="button" aria-label="Datos e integraciones"></button><button type="button" aria-label="Sitios web"></button><button type="button" aria-label="Tableros y escritorio"></button><button type="button" aria-label="IA en revisiones"></button><button type="button" aria-label="Liderazgo"></button></div><svg viewBox="0 0 520 120" font-family="Spline Sans Mono, monospace" aria-hidden="true"></svg></div>
+      </div>
+      <div class="arbol"><svg class="ramas" aria-hidden="true"></svg><ul class="commits">
+        <li><div class="flor"><h4>Aplicaciones</h4><p>Hago apps en Power Apps y flujos en Power Automate para casos, firmas y aprobaciones. Las usan cerca de 1.000 personas.</p></div></li>
+        <li><div class="flor"><h4>Procesos más cortos</h4><p>Reduje procesos de un mes a una o dos semanas al automatizar revisiones, aprobaciones y reportes.</p></div></li>
+        <li><div class="flor"><h4>Reportes en Python</h4><p>Programé scripts que leen, validan y unen datos de varias fuentes, sin digitación manual.</p></div></li>
+        <li><div class="flor"><h4>Datos e integraciones</h4><p>Creo tableros en Power BI, integro APIs y trabajo con SQL Server.</p></div></li>
+        <li><div class="flor"><h4>Sitios web</h4><p>Desarrollo y ajusto sitios en WordPress, con plugins y funciones a medida.</p></div></li>
+        <li><div class="flor"><h4>Tableros y escritorio</h4><p>Armé tableros web y apps de escritorio con pruebas, versiones en Git e instaladores.</p></div></li>
+        <li><div class="flor"><h4>IA en revisiones</h4><p>Sumé IA generativa a la revisión técnica, con reglas propias, para bajar el trabajo manual.</p></div></li>
+        <li><div class="flor"><h4>Liderazgo</h4><p>Lidero cada proyecto desde los requerimientos hasta el soporte, y presento los avances a la gerencia.</p></div></li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="divisor" role="slider" tabindex="0" aria-label="Deslizar entre desarrollo y telecomunicaciones" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="Desarrollo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 12l-8 8 8 8M25 12l8 8-8 8"/></svg></div>
+</section>
+
+<section class="habilidades bloque lados" id="habilidades" data-lado="desarrollo">
+  <div class="cambio" role="group" aria-label="Habilidades: elegir lado"><button type="button" data-ir="teleco" aria-pressed="false">Telecomunicaciones</button><button type="button" data-ir="desarrollo" aria-pressed="true">Desarrollo</button></div>
+  <div class="lado" data-lado="teleco">
+    <button type="button" class="pestana" data-ir="teleco">Telecomunicaciones</button>
+    <div class="contenido-lado">
+      <h2>Habilidades en telecomunicaciones</h2>
+      <dl class="teclado">
+        <div><dt>Redes móviles</dt><dd><kbd>2G</kbd> <kbd>3G</kbd> <kbd>4G LTE</kbd> <kbd>5G</kbd> <kbd>RF</kbd></dd></div>
+        <div><dt>Procesos en sitio</dt><dd><kbd>TSS</kbd> <kbd>MOS</kbd> <kbd>Instalación</kbd> <kbd>Integración</kbd> <kbd>Calidad</kbd> <kbd>ATP</kbd></dd></div>
+        <div><dt>Proyectos</dt><dd><kbd>Core</kbd> <kbd>Altiostar</kbd> <kbd>Drive Test</kbd></dd></div>
+        <div><dt>Acceso fijo</dt><dd><kbd>ADSL</kbd> <kbd>HFC</kbd> <kbd>Fibra</kbd></dd></div>
+        <div><dt>Redes de datos</dt><dd><kbd>LAN</kbd> <kbd>WLAN</kbd> <kbd>VLAN</kbd> <kbd>Switches</kbd> <kbd>Routers</kbd></dd></div>
+        <div><dt>Servidores</dt><dd><kbd>Linux</kbd> <kbd>Windows</kbd> <kbd>VMware</kbd> <kbd>Hyper-V</kbd></dd></div>
+        <div><dt>Herramientas</dt><dd><kbd>NetAct</kbd> <kbd>Netchart</kbd> <kbd>RF Tools</kbd></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="lado" data-lado="desarrollo">
+    <button type="button" class="pestana" data-ir="desarrollo">Desarrollo</button>
+    <div class="contenido-lado">
+      <h2>Habilidades en desarrollo</h2>
+      <dl class="teclado">
+        <div><dt>Lenguajes</dt><dd><kbd>Python</kbd> <kbd>JavaScript</kbd> <kbd>SQL</kbd> <kbd>Dart</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>VBA</kbd> <kbd>PowerShell</kbd></dd></div>
+        <div><dt>Power Platform</dt><dd><kbd>Power Apps</kbd> <kbd>Power Automate</kbd> <kbd>Power BI</kbd> <kbd>SharePoint</kbd> <kbd>Teams</kbd></dd></div>
+        <div><dt>Servidor y datos</dt><dd><kbd>Node.js</kbd> <kbd>Express</kbd> <kbd>FastAPI</kbd> <kbd>PostgreSQL</kbd> <kbd>SQL Server</kbd> <kbd>APIs REST</kbd></dd></div>
+        <div><dt>Web y móvil</dt><dd><kbd>Flutter</kbd> <kbd>Android</kbd> <kbd>PWA</kbd> <kbd>WordPress</kbd> <kbd>Plugins a medida</kbd></dd></div>
+        <div><dt>Automatización de datos</dt><dd><kbd>Pandas</kbd> <kbd>Excel con Python</kbd> <kbd>Playwright</kbd> <kbd>Instaladores</kbd></dd></div>
+        <div><dt>Calidad y entrega</dt><dd><kbd>Git</kbd> <kbd>GitHub Actions</kbd> <kbd>Pruebas automatizadas</kbd> <kbd>Seguridad web</kbd></dd></div>
+        <div><dt>Herramientas de IA</dt><dd><kbd>Asistentes de código</kbd> <kbd>IA generativa</kbd> <kbd>Prompt engineering</kbd></dd></div>
+        <div><dt>Gestión</dt><dd><kbd>Scrum</kbd> <kbd>GitHub Projects</kbd> <kbd>Liderazgo</kbd> <kbd>Requerimientos</kbd> <kbd>Documentación técnica</kbd></dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="divisor" role="slider" tabindex="0" aria-label="Deslizar entre desarrollo y telecomunicaciones" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="Desarrollo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 12l-8 8 8 8M25 12l8 8-8 8"/></svg></div>
+</section>
+
+<section class="formacion bloque" id="formacion">
+  <div class="ancho">
+    <h2>Formación</h2>
+    <div class="estudios">
+      <article><div class="demo diploma" aria-hidden="true"><div class="hoja"><i></i><i></i><i></i></div><b></b></div>
+        <h3>Tecnólogo en Diseño, Implementación y Mantenimiento de Sistemas de Telecomunicaciones</h3><p>SENA, 2017 – 2019</p></article>
+      <article><div class="demo cursos" aria-hidden="true"><i>PL-200</i><i>IA</i><i>Scrum</i></div>
+        <h3>Cursos</h3><p>Power Platform PL-200 (oct 2024), Inteligencia artificial y Scrum, nivel básico</p></article>
+      <article><div class="demo idiomas" aria-hidden="true"><i>Hola</i><i>Hello</i></div>
+        <h3>Idiomas</h3><p>Español nativo, inglés intermedio a avanzado</p></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="bloque" id="contacto">
+  <div class="ancho">
+    <div class="cierre">
+      <div>
+        <h2>¿Tienes un proceso por automatizar?</h2>
+        <p>Muéstrame la tarea que más tiempo le quita a tu equipo. La revisamos juntos y te digo qué se puede automatizar.</p>
+        <div class="acciones">
+          <a class="boton" href="https://www.linkedin.com/in/jhon-riveros-b4737212a/" target="_blank" rel="noopener">Escribirme por LinkedIn</a>
+          <a class="boton claro" href="Jhon-Riveros-hoja-de-vida.pdf" download>Descargar PDF</a>
+          <a class="boton claro" href="https://github.com/jhoned689">Ver GitHub</a>
+        </div>
+        <div class="copiable"><a href="mailto:jhoned689@gmail.com">jhoned689@gmail.com</a><button type="button" id="copiar" aria-live="polite">Copiar</button></div>
+        <p>Bogotá, Colombia. Referencias a solicitud.</p>
+      </div>
+      <svg class="robot-grande" viewBox="-4 -4 72 70" role="img" aria-label="Robot que muestra lo que uso en mi trabajo: correo, portátil, redes, código, memoria, gráficas, páginas y bases de datos">
+        <g class="cuerpo-robot">
+          <rect x="13" y="31" width="28" height="18" rx="5" fill="#fff"/><path d="M19 37h10M19 42h6" stroke="#9CCBEF" stroke-width="3" stroke-linecap="round"/>
+          <g class="brazo-carta"><path d="M40 37h9" stroke="#0E2340" stroke-width="4.500" stroke-linecap="round"/><g transform="translate(59.5 28)"><g class="chispas"></g><g class="en-mano"><g data-objeto="correo"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="#fff" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10-6.500L0 1.500 10-6.500" fill="none" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><circle class="late" cx="10" cy="-8" r="4" fill="#F0500F"/></g><g data-objeto="portatil"><rect x="-10.500" y="-10" width="21" height="14.500" rx="2" fill="#0E2340"/><rect x="-8.500" y="-8" width="17" height="10.500" rx="1" fill="#9CCBEF"/><path class="escribe" d="M-6.500-5h6M-6.500-2h10M-6.500 1h7" pathLength="1" fill="none" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path d="M-13.500 5h27l-2 4h-23z" fill="#fff" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/></g><g data-objeto="redes"><path d="M0 0L-10-7M0 0L10-7M0 0L-9 8M0 0L9 8" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><circle r="5" fill="#F0500F" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><g class="turnos" fill="#fff" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"><circle cx="-10" cy="-7" r="3.300"/><circle cx="10" cy="-7" r="3.300"/><circle cx="9" cy="8" r="3.300"/><circle cx="-9" cy="8" r="3.300"/></g></g><g data-objeto="codigo"><rect x="-12" y="-9.500" width="24" height="19" rx="2.500" fill="#0E2340"/><path class="escribe" d="M-5-4.500L-9 0l4 4.500M5-4.500L9 0 5 4.500M1.500-5.500l-3 11" pathLength="1" fill="none" stroke="#FFC65C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g data-objeto="ram"><path d="M-14-7h28v12h-13l-1.500-2-1.500 2h-12z" fill="#0B7A5B" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><g fill="#0E2340"><rect x="-11.500" y="-4.500" width="5" height="6" rx=".6"/><rect x="-5" y="-4.500" width="5" height="6" rx=".6"/><rect x="1.500" y="-4.500" width="5" height="6" rx=".6"/><rect x="8" y="-4.500" width="4" height="6" rx=".6"/></g><path class="late" d="M-12 6.500v2.500M-9 6.500v2.500M-6 6.500v2.500M3 6.500v2.500M6 6.500v2.500M9 6.500v2.500M12 6.500v2.500" stroke="#FFC65C" stroke-width="1.700"/></g><g data-objeto="grafica"><rect x="-12" y="-10" width="24" height="20" rx="2" fill="#fff" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><g class="barras"><rect x="-9" y="1" width="3.600" height="6" fill="#3F78B8"/><rect x="-4" y="-3" width="3.600" height="10" fill="#3F78B8"/><rect x="1" y="-1" width="3.600" height="8" fill="#3F78B8"/><rect x="6" y="-7" width="3.600" height="14" fill="#F0500F"/></g></g><g data-objeto="pagina"><rect x="-13" y="-10" width="26" height="20" rx="2" fill="#fff" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path d="M-13-5h26" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><g fill="#F0500F"><circle cx="-10.500" cy="-7.500" r=".9"/><circle cx="-7.800" cy="-7.500" r=".9"/></g><g class="barras"><rect x="-10.500" y="-3" width="21" height="5" rx="1" fill="#7FD8B0"/><rect x="-10.500" y="3.500" width="6" height="4" rx=".8" fill="#9CCBEF"/><rect x="-3" y="3.500" width="6" height="4" rx=".8" fill="#FFC65C"/><rect x="4.500" y="3.500" width="6" height="4" rx=".8" fill="#FFB3C7"/></g></g><g data-objeto="base"><path d="M-9-7v14c0 5 18 5 18 0v-14" fill="#fff" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9-2.300c0 5 18 5 18 0M-9 2.400c0 5 18 5 18 0" fill="none" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-7" rx="9" ry="3.200" fill="#7FD8B0" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><g class="turnos" fill="#F0500F"><circle cx="5.500" cy="-1.500" r="1"/><circle cx="5.500" cy="3.200" r="1"/><circle cx="5.500" cy="7.500" r="1"/></g></g><g data-objeto="antena"><path d="M0-6L-6 10M0-6L6 10M-2.600 1h5.200M-4.500 6h9M-2.600 1l7 5M2.600 1l-7 5" fill="none" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><circle cy="-7" r="2.300" fill="#F0500F"/><g class="turnos" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"><path d="M-4-10.500a5.500 5.500 0 0 0 0 7M4-10.500a5.500 5.500 0 0 1 0 7"/><path d="M-7.500-13a9.500 9.500 0 0 0 0 12M7.500-13a9.500 9.500 0 0 1 0 12"/></g></g><g data-objeto="idea"><path d="M-3.800 4.500c0-3-4.200-4-4.200-9a8 8 0 0 1 16 0c0 5-4.200 6-4.200 9z" fill="#FFC65C" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path d="M-3 7.500h6M-2 10h4" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path d="M-2.500-2.500L0 0l2.500-2.500M0 0v4" fill="none" stroke="#0E2340" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><path class="late" d="M-12-5h-2.500M12-5h2.500M-9-13l-1.800-1.800M9-13l1.800-1.800M0-15.500v-2" stroke="#F0500F" stroke-width="1.800" stroke-linecap="round"/></g></g></g></g>
+          <g class="cabeza-robot">
+            <path d="M27 9V3" stroke="#0E2340" stroke-width="2.500"/><circle class="luz-antena" cx="27" cy="2.500" r="3.500" fill="#F0500F"/>
+            <rect x="7" y="7" width="40" height="23" rx="7.500" fill="#0E2340"/><rect class="pantalla-robot" x="10.500" y="10.500" width="33" height="16" rx="4.500"/>
+            <g class="cara-robot">
+              <g data-gesto="feliz"><path d="M16.500 17.500a3 3 0 0 1 6 0M31.500 17.500a3 3 0 0 1 6 0M23.500 21.500a4 3 0 0 0 7 0"/></g>
+              <g data-gesto="atento"><g class="pupilas"><circle cx="19.500" cy="17" r="2.600"/><circle cx="34.500" cy="17" r="2.600"/></g><path d="M24.500 22.500h5"/></g>
+              <g data-gesto="guino"><circle cx="19.500" cy="17" r="2.600"/><path d="M31.500 17.500h6M23 21a4.500 3.200 0 0 0 8 0"/></g>
+              <g data-gesto="sorpresa"><path d="M16.200 16.500a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0M31.200 16.500a3.300 3.300 0 1 0 6.600 0a3.300 3.300 0 1 0-6.600 0"/><circle cx="27" cy="22.500" r="1.900"/></g>
+              <g data-gesto="codigo"><path d="M21.500 13.800l-4 3.700 4 3.700M32.500 13.800l4 3.700-4 3.700M25 22.500h4"/></g>
+              <g data-gesto="amor"><path class="corazones" d="M19.500 21.500c-4-2.600-4-6-1.700-6 1 0 1.700 1 1.700 1.500 0-.500.700-1.500 1.700-1.500 2.300 0 2.300 3.400-1.700 6zM34.500 21.500c-4-2.600-4-6-1.700-6 1 0 1.700 1 1.700 1.500 0-.500.700-1.500 1.700-1.500 2.300 0 2.300 3.400-1.700 6z"/><path d="M24 22a3.500 2.400 0 0 0 6 0"/></g>
+              <g data-gesto="pensando"><path d="M17 14.500h5.500M32 13.500l5 1.500"/><circle cx="20.500" cy="18" r="2"/><circle cx="35.500" cy="18" r="2"/><path d="M24.500 23.200l5-1"/></g>
+            </g>
+          </g>
+        </g>
+        <rect x="10" y="50" width="34" height="12" rx="6" fill="#0E2340"/><circle class="rueda" cx="17" cy="56" r="3.500"/><circle class="rueda" cx="27" cy="56" r="3.500"/><circle class="rueda" cx="37" cy="56" r="3.500"/>
+        <path class="piso" d="M-2 63.500H62"/>
+      </svg>
+    </div>
+    <p class="legal">© 2026 Jhon Edwin Riveros García. Los nombres y las marcas de empresas y productos pertenecen a sus titulares. Se mencionan solo para describir mi experiencia laboral y no implican respaldo ni representación. Esta página no contiene información confidencial de empleadores ni clientes, y los ejemplos animados usan datos ilustrativos.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+<script src="torre.js"></script>
+<script src="persona.js"></script>
+<script src="taller.js"></script>
+<script src="animaciones.js"></script>
+<script src="mensajes.js"></script>
+<script src="mundo.js"></script>
+<script src="cielo.js"></script>
+<script src="ciudad2d.js"></script>
+<script src="ciudad3d-vida.js"></script>
+<script src="ciudad3d-cielo.js"></script>
+<script src="ciudad3d.js"></script>
+<script src="portada.js"></script>
+</body>
+</html>

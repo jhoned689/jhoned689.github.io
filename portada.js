@@ -1,0 +1,159 @@
+// Portada: el programa es una sola línea de tiempo. Al pasar el mouse por una línea del código,
+// la ciudad avanza o retrocede hasta ese paso, sin cortes. La escena puede ser 3D o 2D.
+(async () => {
+  const raiz = document.documentElement, portada = document.querySelector('.portada');
+  const intro = portada.querySelector('.intro'), editor = portada.querySelector('.editor'), sello = editor.querySelector('.sello');
+  const lineas = [...portada.querySelectorAll('.renglon')], codigo = portada.querySelectorAll('.cod');
+  const conTiempo = !!window.gsap && !!window.MotionPathPlugin;
+  const conMovimiento = conTiempo && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (conTiempo) gsap.registerPlugin(MotionPathPlugin);
+  if (conMovimiento) gsap.set(codigo, { clipPath: 'inset(0 100% 0 0)' });
+
+  const PASOS = ['validar', 'enviar', 'conectar', 'actualizar', 'notificar'], marcas = {};
+  const NATURAL = 1.1, SUAVE = .32; // velocidad normal y tiempo que tarda en frenar o arrancar
+  let escena, programa, total = 0, listo = false;
+  let pos = 0, vel = 0, cola = [], regreso, sujeta = null, intento;
+
+  const contexto = {
+    portada, intro, editor, conMovimiento,
+    alTocar: k => listo && ir(...(pos > marcas[k].ini ? [a(marcas[k].ini)] : []), { t: total, tope: NATURAL }),
+    alSenalar: k => lineas.forEach(l => l.classList.toggle('sugerida', !!k && l.dataset.paso === k)),
+  };
+
+  await document.fonts.ready;
+  if (raiz.classList.contains('en3d')) {
+    const limite = new Promise((_, no) => setTimeout(no, 7000, new Error('Three.js tardó demasiado')));
+    try {
+      if (!conMovimiento) throw new Error('sin movimiento');
+      escena = await Promise.race([ciudad3D(contexto), limite]);
+    } catch (error) {
+      console.info('Portada en 2D:', error.message);
+      raiz.classList.remove('en3d');
+      portada.querySelectorAll('#lienzo, #mundo, .ancla-mensaje').forEach(e => e.remove());
+    }
+  }
+  escena ??= ciudad2D(contexto);
+  if (conMovimiento && !raiz.classList.contains('en3d')) animarCielo(portada); // en 3D el cielo lo pone ciudad3d-cielo.js
+
+  // ---------- Línea de tiempo: un tramo por paso, uno detrás de otro
+  function armarPrograma() {
+    programa?.kill();
+    programa = gsap.timeline({ paused: true });
+    total = 0;
+    const efectos = { ...escena.efectos, validar: () => gsap.timeline().fromTo(sello, { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)' }) };
+    PASOS.forEach(k => {
+      const tramo = efectos[k]();
+      programa.add(tramo, total);
+      marcas[k] = { ini: total, fin: total += tramo.duration() };
+    });
+  }
+  const marcar = k => lineas.forEach(l => l.classList.toggle('activa', !!k && l.dataset.paso === k));
+  function pintar(antes) {
+    programa.time(pos);
+    escena.pintar?.();
+    const llega = marcas.enviar.ini + escena.llegada;
+    if ((antes < llega) !== (pos < llega)) escena.senal(pos >= llega ? 1 : -1);
+    escena.alPaso?.(k => pos > marcas[k].ini + .05);
+    lineas.forEach(l => marcas[l.dataset.paso] && l.classList.toggle('hecha', pos > marcas[l.dataset.paso].fin - .12));
+  }
+  // Un resorte amortiguado lleva la posición a su destino: si el destino cambia, frena y gira sin saltos
+  function avanzar(_, ms) {
+    const dt = Math.min(.05, ms / 1000), { t, tope } = cola[0], antes = pos;
+    const w = 2 / SUAVE, x = w * dt, freno = 1 / (1 + x + .48 * x * x + .235 * x ** 3);
+    const d = Math.max(-tope * SUAVE, Math.min(tope * SUAVE, pos - t)), impulso = (vel + w * d) * dt;
+    pos = pos - d + (d + impulso) * freno;
+    vel = (vel - w * impulso) * freno;
+    if ((t > antes) === (pos > t)) { pos = t; vel = 0; }
+    if (Math.abs(t - pos) < .003 && Math.abs(vel) < .05) { pos = t; vel = 0; cola.shift(); }
+    pintar(antes);
+    marcar(cola.length ? PASOS.find(k => pos < marcas[k].fin - .01) : null);
+    if (!cola.length) { gsap.ticker.remove(avanzar); intentar(); }
+  }
+  // Mientras el mouse siga en un comando, el programa se asoma al siguiente y se devuelve: no lo ejecuta hasta que el mouse se vaya
+  function intentar() {
+    clearTimeout(intento);
+    const sigue = PASOS[PASOS.indexOf(sujeta) + 1];
+    if (!sujeta || !sigue || Math.abs(pos - marcas[sujeta].fin) > .02) return;
+    const { ini, fin } = marcas[sigue], hasta = { enviar: escena.llegada * .75, notificar: .04 }[sigue] ?? (fin - ini) * .34;
+    intento = setTimeout(() => ir({ t: ini + hasta, tope: .8 }, { t: ini, tope: 1.5 }), 420);
+  }
+  function sujetar(k) {
+    sujeta = marcas[k] ? k : null;
+    clearTimeout(intento);
+    const sigue = sujeta && PASOS[PASOS.indexOf(sujeta) + 1];
+    lineas.forEach(l => l.classList.toggle('en-espera', !!sigue && l.dataset.paso === sigue));
+  }
+  const a = t => ({ t, tope: Math.max(1.3, Math.min(4.2, Math.abs(t - pos) / 1.2)) });
+  function ir(...destinos) {
+    clearTimeout(regreso);
+    if (!conMovimiento) { const antes = pos; pos = destinos.at(-1).t; return pintar(antes); }
+    const parado = !cola.length;
+    cola = destinos; // antes de agregarla: si GSAP estaba dormido, la ejecuta de inmediato
+    if (parado) gsap.ticker.add(avanzar);
+  }
+  const ejecutarTodo = () => listo && ir(...(pos > 0 ? [{ t: 0, tope: 6 }] : []), { t: total, tope: NATURAL });
+
+  lineas.forEach(l => {
+    const k = l.dataset.paso, meta = () => marcas[k]?.fin ?? 0;
+    let espera;
+    l.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || !listo) return;
+      clearTimeout(regreso);
+      sujetar(k);
+      espera = setTimeout(() => pos === meta() && !cola.length ? intentar() : ir(a(meta())), 130);
+    });
+    l.addEventListener('pointerleave', () => { clearTimeout(espera); sujetar(null); });
+    l.addEventListener('click', () => {
+      clearTimeout(espera);
+      if (!listo) return;
+      if (!marcas[k]) return ejecutarTodo();
+      ir(...(pos > marcas[k].ini ? [a(marcas[k].ini)] : []), { t: meta(), tope: NATURAL }); // un clic repite ese paso
+    });
+  });
+  // Al salir del código, el programa sigue hasta el final
+  portada.querySelector('.codigo').addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse' && listo) regreso = setTimeout(() => ir(a(total)), 450);
+  });
+
+  // ---------- Terminal: comandos que ejecutan el programa o llevan a una sección
+  const respuesta = document.getElementById('respuesta');
+  const COMANDOS = {
+    ejecutar: ['Ejecutando lanzar.py', () => ejecutarTodo()],
+    'ver desarrollo': ['Abriendo desarrollo', () => irA('experiencia', 'desarrollo')],
+    'ver teleco': ['Abriendo telecomunicaciones', () => irA('experiencia', 'teleco')],
+    'ver proyectos': ['Abriendo plataformas y aplicaciones', () => irA('plataformas')],
+    'ver habilidades': ['Abriendo habilidades', () => irA('habilidades')],
+    contacto: ['Abriendo contacto', () => irA('contacto')],
+  };
+  const correr = texto => {
+    const o = texto.trim().toLowerCase();
+    if (!o) return;
+    const c = Object.hasOwn(COMANDOS, o) ? COMANDOS[o] : null;
+    respuesta.dataset.uso = '';
+    respuesta.textContent = c ? c[0] : `Comandos: ${Object.keys(COMANDOS).join(', ')}`;
+    c?.[1]();
+  };
+  portada.querySelectorAll('[data-orden]').forEach(b => b.addEventListener('click', () => correr(b.dataset.orden)));
+  portada.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('orden'); correr(i.value); i.value = ''; });
+
+  // ---------- Inicio
+  if (!conTiempo) { // sin GSAP: la escena queda terminada y quieta
+    escena.final?.();
+    return lineas.forEach(l => l.classList.add('hecha'));
+  }
+  armarPrograma();
+  let reloj, anchoPrevio = innerWidth, altoPrevio = innerHeight;
+  addEventListener('resize', () => {
+    // En el celular la barra del navegador cambia el alto: solo se redibuja si cambia el ancho
+    if (innerWidth === anchoPrevio && (innerWidth <= 1100 || innerHeight === altoPrevio)) return;
+    anchoPrevio = innerWidth; altoPrevio = innerHeight;
+    clearTimeout(reloj);
+    reloj = setTimeout(() => { if (escena.redibujar()) { armarPrograma(); pintar(pos); } }, 200);
+  });
+  if (!conMovimiento) { listo = true; return ir({ t: total }); }
+  pintar(0);
+  gsap.fromTo(codigo, { clipPath: 'inset(0 100% 0 0)' }, {
+    clipPath: 'inset(0 0% 0 0)', duration: .42, stagger: .28, ease: 'none', delay: escena.espera ?? .2,
+    onComplete: () => { gsap.set(codigo, { clipPath: 'none' }); listo = true; ejecutarTodo(); },
+  });
+})();
