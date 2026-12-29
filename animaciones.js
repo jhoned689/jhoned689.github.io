@@ -638,57 +638,8 @@ if (!quieto) {
     if (lado === 'teleco') porLado[sec.id].teleco.play(); // la primera vez que se abre; después queda terminada
     ScrollTrigger.refresh();
   });
-  sincronizar($('.robot-grande'), linea().fromTo('.robot-grande', { x: 160 }, { x: 0, duration: 1, ease: 'power3.out' }));
-  // Robot de Contacto: respira, saluda con la carta y cambia de expresión mientras la sección está a la vista
-  const robot = $('.robot-grande'), cara = $('.cara-robot', robot), gestos = $$('[data-gesto]', cara), pupilas = $('.pupilas', cara);
-  let gesto = 'feliz', despierto = false, turnoGesto;
-  function poner(nuevo) {
-    if (nuevo === gesto) return;
-    gesto = nuevo;
-    gsap.timeline()
-      .to(cara, { scaleY: .06, svgOrigin: '27 18.5', duration: .09, ease: 'power2.in', overwrite: true }) // parpadea y cambia
-      .add(() => gestos.forEach(g => g.classList.toggle('visto', g.dataset.gesto === nuevo)))
-      .to(cara, { scaleY: 1, svgOrigin: '27 18.5', duration: .22, ease: 'back.out(2)' });
-    const salto = { sorpresa: -4, amor: -3 }[nuevo];
-    if (salto) gsap.fromTo('.cuerpo-robot', { y: 0 }, { y: salto, duration: .16, yoyo: true, repeat: 1, ease: 'power2.out', overwrite: true });
-    if (nuevo === 'pensando') gsap.fromTo('.cabeza-robot', { rotation: 0, svgOrigin: '27 30' }, { rotation: 7, svgOrigin: '27 30', duration: .4, yoyo: true, repeat: 1, repeatDelay: 1, ease: 'sine.inOut' });
-  }
-  // En la mano va mostrando con qué trabaja; cada cosa trae su expresión
-  const objetos = $$('[data-objeto]', robot), GESTO_DE = { correo: 'feliz', portatil: 'codigo', redes: 'atento', codigo: 'guino', ram: 'sorpresa', grafica: 'feliz', pagina: 'amor', base: 'atento', antena: 'guino', idea: 'pensando' };
-  $('.chispas', robot).innerHTML = ['#F0500F', '#FFFFFF', '#FFC65C', '#0E2340', '#0B7A5B', '#FFFFFF', '#F0500F', '#FFC65C'].map(c => `<circle r="0" fill="${c}"/>`).join('');
-  const chispas = $$('.chispas circle', robot);
-  let enMano = 0;
-  function mostrarObjeto(n) {
-    enMano = n % objetos.length;
-    const nuevo = objetos[enMano];
-    gsap.timeline()
-      .to('.en-mano', { scale: 0, rotation: -50, svgOrigin: '0 0', duration: .2, ease: 'power2.in', overwrite: true })
-      .add(() => { objetos.forEach(o => o.classList.toggle('visto', o === nuevo)); poner(GESTO_DE[nuevo.dataset.objeto]); })
-      .fromTo('.en-mano', { scale: 0, rotation: 40, svgOrigin: '0 0' }, { scale: 1, rotation: 0, svgOrigin: '0 0', duration: .55, ease: 'back.out(2)' })
-      .fromTo(chispas, { attr: { cx: 0, cy: 0, r: 1.7 } }, { attr: { cx: k => Math.cos(k * Math.PI / 4) * 20, cy: k => Math.sin(k * Math.PI / 4) * 20, r: 0 }, duration: .6, ease: 'power2.out' }, .2);
-  }
-  function siguienteGesto(espera = 2.1) {
-    turnoGesto?.kill();
-    turnoGesto = gsap.delayedCall(espera + Math.random() * .8, () => {
-      mostrarObjeto(enMano + 1);
-      siguienteGesto();
-    });
-  }
-  const vaiven = gsap.timeline({ paused: true, repeat: -1, yoyo: true, defaults: { duration: 1.5, ease: 'sine.inOut' } })
-    .fromTo('.brazo-carta', { rotation: -20, svgOrigin: '40 37' }, { rotation: 4, svgOrigin: '40 37', duration: .75, yoyo: true, repeat: 1 }, 0)
-    .fromTo('.luz-antena', { attr: { r: 3 } }, { attr: { r: 4.2 } }, 0)
-    .fromTo('.robot-grande .rueda', { attr: { r: 3.2 } }, { attr: { r: 3.7 }, stagger: .15, duration: 1.2 }, 0);
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting === despierto) return;
-    despierto = e.isIntersecting;
-    robot.classList.toggle('despierto', despierto);
-    if (despierto) { vaiven.play(); siguienteGesto(1.2); } else { vaiven.pause(); turnoGesto?.kill(); }
-  }, { threshold: .35 }).observe(robot);
-  addEventListener('pointermove', e => { // los ojos siguen al mouse
-    if (!despierto || e.pointerType !== 'mouse') return;
-    const c = robot.getBoundingClientRect(), x = e.clientX - c.left - c.width / 2, y = e.clientY - c.top - c.height * .3, d = Math.hypot(x, y) || 1;
-    gsap.to(pupilas, { x: x / d * 2.4, y: y / d * 1.6, duration: .3, overwrite: true });
-  }, { passive: true });
-  $('#copiar').addEventListener('click', () => { mostrarObjeto(0); gsap.delayedCall(.3, () => poner('amor')); siguienteGesto(2.8); });
+  sincronizar($('.robot-grande'), linea().fromTo('.robot-grande', { x: 190 }, { x: 0, duration: 1, ease: 'power2.out' }));
+  const robot = robotGrande.vivir(() => +gsap.getProperty('.robot-grande', 'x') || 0); // robot.js
+  $('#copiar').addEventListener('click', () => robot.agradecer());
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
