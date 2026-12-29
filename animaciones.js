@@ -213,7 +213,7 @@ trazarRamas();
 // Cada logro se compila y su señal viaja por la rama y el tronco hasta la pantalla, que lo muestra en acción.
 // Pasa solo por los ocho; al dejar el mouse en una caja se queda en esa
 const pantalla = $('svg', taller), orden = $('p span', taller), botonesEscena = $$('.escenas button', taller);
-const RAMAS_GIT = ['aplicaciones', 'procesos-mas-cortos', 'reportes-python', 'datos-e-integraciones', 'sitios-web', 'tableros-y-escritorio', 'ia-en-revisiones', 'liderazgo'], DURA_ESCENA = 7.5;
+const RAMAS_GIT = ['aplicaciones', 'procesos-mas-cortos', 'reportes-python', 'analisis-de-datos', 'sitios-web', 'tableros-y-escritorio', 'ia-en-revisiones', 'liderazgo'], DURA_ESCENA = 7.5;
 dibujo.insertAdjacentHTML('beforeend', '<circle class="pulso" r="0"/>');
 const pulso = $('.pulso', dibujo), escenaDev = { i: 0, seg: 0, sujeta: false, lista: false, viaje: null };
 function pintarEscena() {
@@ -638,8 +638,7 @@ if (!quieto) {
     if (lado === 'teleco') porLado[sec.id].teleco.play(); // la primera vez que se abre; después queda terminada
     ScrollTrigger.refresh();
   });
-  sincronizar($('.robot-grande'), linea().fromTo('.robot-grande', { x: 190 }, { x: 0, duration: 1, ease: 'power2.out' }));
-  const robot = robotGrande.vivir(() => +gsap.getProperty('.robot-grande', 'x') || 0); // robot.js
+  const robot = robotGrande.vivir(); // robot.js
   $('#copiar').addEventListener('click', () => robot.agradecer());
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
