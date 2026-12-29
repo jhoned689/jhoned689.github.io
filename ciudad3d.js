@@ -351,7 +351,7 @@ window.ciudad3D = async ({ portada, intro, editor, alTocar, alSenalar }) => {
   const cielo = darCielo({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas: zonasLibres, mensajes, fundir,
     enPantalla: (p, enLienzo) => { v2.copy(p).project(camara); return { x: (v2.x + 1) / 2 * vista.W, y: (1 - v2.y) / 2 * vista.H + (enLienzo ? 0 : lienzo.offsetTop) }; } });
   // Lo que va pasando sin que nadie toque nada: siempre en este orden, uno cada 10 segundos, y vuelve a empezar
-  const AGENDA = ['avion', 'pato', 'correo', 'edificio', 'globo', 'ovni', 'bug', 'cohete', 'carro', 'pajaros', 'nube', 'dron', 'edificio', 'carro'], DEL_CIELO = ['avion', 'globo', 'cohete', 'pajaros', 'dron'];
+  const AGENDA = ['avion', 'pato', 'correo', 'pulpo', 'globo', 'edificio', 'cafe', 'ovni', 'bug', 'estrellas', 'gato', 'cohete', 'carro', 'serpiente', 'pajaros', 'nube', 'dino', 'dron', 'edificio', 'apagon', 'carro'], DEL_CIELO = ['avion', 'globo', 'cohete', 'pajaros', 'dron'];
   let sigue = 0, faltan = 11, intentos = 0;
   function seguirAgenda(dt) {
     if ((faltan -= dt) > 0) return;

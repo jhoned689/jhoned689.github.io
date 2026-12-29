@@ -451,11 +451,12 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
       que === 'ovni' ? abducir(c) : suceso(c);
       return true;
     }
-    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6));
-    if (!mensajes.cabe(puntoMensaje(cuerpos[i].x, cuerpos[i].alto + ({ nube: 2.6, pato: 1.75 }[que] ?? .25), cuerpos[i].z), que === 'pato' ? 250 : 190)) return false; // quedaría tapado: se busca otro
-    ({ nube: respaldar, pato: llamarPato, edificio: resolver })[que](i);
+    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1))); // las visitas, en techos despejados
+    if (!mensajes.cabe(puntoMensaje(cuerpos[i].x, cuerpos[i].alto + ({ nube: 2.6, pato: 1.75, ...extras.altos }[que] ?? .25), cuerpos[i].z), que === 'pato' ? 250 : 190)) return false; // quedaría tapado: se busca otro
+    ({ nube: respaldar, pato: llamarPato, edificio: resolver, ...extras })[que](i);
     return true;
   }
+  const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, tiempo, poner, grupoDe });
   let senalado = [];
   return {
     bajo, centrifugar, lanzar,
