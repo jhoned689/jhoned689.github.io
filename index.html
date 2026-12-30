@@ -23,8 +23,10 @@
 <link rel="stylesheet" href="estilos.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js"}}</script>
 <script>
-// Portada 3D solo en pantallas grandes, sin ahorro de datos ni movimiento reducido. Si no hay gráficos por hardware, ciudad3d.js falla y queda la de 2D
-if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData && 'WebGL2RenderingContext' in window) document.documentElement.classList.add('en3d');
+// Portada 3D en computador y en celulares de gama media o alta. Queda la de 2D con ahorro de datos, red lenta, poca memoria o movimiento reducido,
+// y si no hay gráficos por hardware: en ese caso ciudad3d.js falla
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData && !/2g|3g/.test(navigator.connection?.effectiveType) &&
+  (navigator.deviceMemory ?? 8) >= 4 && 'WebGL2RenderingContext' in window) document.documentElement.classList.add('en3d');
 </script>
 </head>
 <body>
@@ -46,8 +48,9 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
       <div class="acciones">
         <a class="boton" href="https://www.linkedin.com/in/jhon-riveros-b4737212a/" target="_blank" rel="noopener">Escribirme por LinkedIn</a>
         <a class="boton claro" href="https://github.com/jhoned689">Ver GitHub</a>
+        <button type="button" class="boton recorrido" hidden>Recorrido de 30 segundos</button>
       </div>
-      <p class="lugar">Bogotá, Colombia</p>
+      <p class="lugar">Bogotá, Colombia<span id="clima"></span></p>
     </div>
     <div class="hueco"><div class="editor">
       <div class="barra-editor"><span>lanzar.py</span><b class="sello" aria-hidden="true">Compilado</b><button type="button" class="ver-codigo" aria-label="Ver el código">&lt;/&gt;</button><button type="button" data-orden="ejecutar">Ejecutar</button></div>
@@ -58,7 +61,7 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
           <li><button type="button" class="renglon" data-paso="conectar"><code class="cod dentro">mundo.<u>conectar</u>()</code><span class="nota">Mundo conectado</span></button></li>
           <li><button type="button" class="renglon" data-paso="actualizar"><code class="cod dentro">tablero.<u>medir</u>(impacto)</code><span class="nota">Impacto a la vista</span></button></li>
           <li><button type="button" class="renglon" data-paso="notificar"><code class="cod dentro">ciudad.<u>responder</u>()</code><span class="nota">Mensajes en vivo</span></button></li>
-      </ol><div class="bitacora" aria-hidden="true"></div></div>
+      </ol><div class="bitacora" aria-hidden="true"><div></div></div></div>
       <div class="consola">
         <p id="respuesta" role="status">Elige una línea o escribe un comando</p>
         <form><label for="orden" aria-label="Comando">$</label><input id="orden" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ver desarrollo"><button type="button" class="jugar">Jugar</button></form>
@@ -363,7 +366,7 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
         </g><path class="escaner" d="M-4 0H124"/>
       </svg>
     </div>
-    <p class="legal">© 2026 Jhon Edwin Riveros García. Los nombres y las marcas de empresas y productos pertenecen a sus titulares. Se mencionan solo para describir mi experiencia laboral y no implican respaldo ni representación. Esta página no contiene información confidencial de empleadores ni clientes, y los ejemplos animados usan datos ilustrativos.</p>
+    <p class="legal">© 2026 Jhon Edwin Riveros García. Los nombres y las marcas de empresas y productos pertenecen a sus titulares. Se mencionan solo para describir mi experiencia laboral y no implican respaldo ni representación. Esta página no contiene información confidencial de empleadores ni clientes, y los ejemplos animados usan datos ilustrativos. Clima de Bogotá: <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
   </div>
 </footer>
 
@@ -385,6 +388,9 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
 <script src="ciudad3d-vida.js"></script>
 <script src="ciudad3d-cielo.js"></script>
 <script src="ciudad3d-juego.js"></script>
+<script src="ciudad3d-proyectos.js"></script>
+<script src="ciudad3d-clima.js"></script>
+<script src="proyectos.js"></script>
 <script src="ciudad3d.js"></script>
 <script src="consola.js"></script>
 <script src="portada.js"></script>

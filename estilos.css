@@ -121,25 +121,33 @@ button.renglon:hover::after{opacity:.09}.renglon.activa::after{opacity:.2}
 .mensaje[data-lado=izquierda]{transform-origin:100% 50%}.mensaje[data-lado=izquierda]::after{left:auto;right:-5px;clip-path:polygon(0 0,0 100%,100% 50%)}
 .renglon.sugerida::after{opacity:.16}
 .renglon.en-espera::after{animation:asoma .95s ease-in-out infinite alternate}@keyframes asoma{from{opacity:0}to{opacity:.17}}
-.en3d #ciudad,.en3d .ordenes{display:none}
-.en3d .portada .ancho{display:block}
-.en3d .intro{width:min(460px,100%)}
+.en3d #ciudad{display:none}
 @media(min-width:1101px){
+  .en3d .ordenes{display:none}.en3d .portada .ancho{display:block}.en3d .intro{width:min(460px,100%)}
   /* El texto se abre a la izquierda y la consola a la derecha: la ciudad queda en medio, sin nada encima */
   .en3d .portada .ancho{width:auto;margin-inline:max(28px,(100vw - 1200px)/4) max(60px,(100vw - 1200px)/8)}
   .en3d .hueco{pointer-events:none}
   /* Terminado el programa, la consola se encoge */
-  .mini.editor{width:312px;margin-left:auto}
+  .mini.editor{width:346px}.en3d .editor{margin-left:auto}
   .mini .codigo{display:none}.mini .bitacora{display:flex;position:static;height:136px}
-  .mini .barra-editor{gap:8px;padding:3px 3px 3px 13px;font-size:13px}.mini .barra-editor button{min-height:30px;padding:0 10px;font-size:14px}
-  .mini .barra-editor .ver-codigo{display:block;background:#2F5788;color:#fff;font:600 13px var(--mono)}.mini .barra-editor .ver-codigo:hover{background:#3D6BA0}
-  .mini .barra-editor .ver-codigo+button{margin-left:0}
-  .en3d .mini .consola{padding:1px 13px 3px}.mini #respuesta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .mini .jugar{display:block;min-height:28px;padding:0 10px;border:0;border-radius:5px;background:var(--verde);color:var(--tinta);font:650 13.5px Archivo,sans-serif;cursor:pointer}.mini .jugar:hover{background:#a5e8cb}
-  .en3d .mini .consola{padding-right:4px}
-  .mini .consola input{min-height:28px;font-size:13px}
+  .mini #respuesta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
-.en3d .hueco{position:absolute;top:clamp(26px,8vh,96px);right:0;width:clamp(390px,33vw,440px)}
+.mini .jugar{display:block;min-height:32px;padding:0 12px;border:0;border-radius:5px;background:var(--verde);color:var(--tinta);font:650 14px Archivo,sans-serif;cursor:pointer}.mini .jugar:hover{background:#a5e8cb}
+.en3d .barra-editor{gap:9px}.en3d .barra-editor .ver-codigo{display:block;min-width:40px;padding:0 10px;background:#2F5788;color:#fff;font:600 14px var(--mono)}.en3d .barra-editor .ver-codigo:hover{background:#3D6BA0}.en3d .barra-editor .ver-codigo+button{margin-left:0}
+/* Ficha de un proyecto o de una parada del recorrido: debajo de la consola; en el celular, abajo */
+.ficha{pointer-events:auto;padding:14px 16px 16px;border-radius:10px;background:#fff;color:var(--tinta);font-size:15px;line-height:1.42;box-shadow:0 22px 50px rgb(4 12 26/.55)}
+.ficha[hidden],.recorrido[hidden]{display:none}
+.ficha-cabeza{display:flex;align-items:start;gap:10px;margin-bottom:6px}.ficha-cabeza h3{flex:1;font-size:18px}
+.ficha .ficha-cerrar{flex:none;width:32px;height:32px;margin:-4px -6px 0 0;border:0;border-radius:6px;background:none;color:inherit;font:26px/1 Archivo,sans-serif;cursor:pointer}.ficha .ficha-cerrar:hover{background:var(--bruma)}
+.ficha p+p{margin-top:6px}.ficha .ficha-con{color:var(--medio);font-size:14px}
+.ficha-pie{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ficha-pie button{min-height:38px;padding:0 14px;border:2px solid var(--tinta);border-radius:6px;background:none;color:var(--tinta);font:600 15px Archivo,sans-serif;cursor:pointer}.ficha-pie button:hover{background:var(--bruma)}.ficha-pie .lleno{background:var(--tinta);color:#fff}.ficha-pie .lleno:hover{background:#1d3b66}
+.ficha-avance{display:flex;gap:4px;margin-bottom:12px}.ficha-avance i{flex:1;height:4px;border-radius:2px;background:linear-gradient(var(--naranja),var(--naranja)) 0/calc(var(--va,0)*100%) 100% no-repeat #DCE7F1}.ficha-avance .visto{--va:1}
+.portada .ficha :focus-visible{outline-color:var(--naranja)}
+.portada .recorrido{border:2px solid #5C84B4;background:none;color:#fff;cursor:pointer;font-family:inherit}.portada .recorrido:hover{background:#1B3659}
+@media(min-width:1101px){
+  .en3d .hueco{position:absolute;top:clamp(26px,8vh,96px);right:0;width:clamp(390px,33vw,440px)}
+  .ficha{position:absolute;right:0;top:238px;width:346px;z-index:2}
+}
 .en3d .consola{padding-block:4px 8px}
 
 #resultados{background:var(--ambar)}
@@ -453,7 +461,7 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   body{font-size:16px}
   .bloque:not(.portada,.lados){padding-block:22px}.lado{padding-block:clamp(22px,5.5vh,44px) 18px}
   h2{font-size:32px}
-  .en3d .hueco{top:26px}.en3d #respuesta:not([data-uso]){display:none}
+  .en3d .hueco{top:26px}.ficha{top:228px;padding:11px 14px 12px;font-size:14px}.en3d #respuesta:not([data-uso]){display:none}
   .portada .ancho{padding-top:26px}.cargo{margin:10px 0 12px}.acciones{margin:14px 0 8px}
   .renglon{min-height:29px}.codigo{padding:6px 0}.consola{padding:5px 16px 6px}.ordenes{margin-top:4px}
   .cabeza-dev{margin-bottom:9px}.cabeza-dev h2{margin-bottom:6px}.puesto h3{font-size:20px}.puesto p{font-size:15px;line-height:1.45}
@@ -465,10 +473,13 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
 }
 @media(max-width:1100px){
   .portada .ancho,.resultados{grid-template-columns:minmax(0,1fr)}
-  .portada .ancho{gap:36px;padding-block:52px 500px}
-  html:not(.en3d) .portada .ancho{gap:0;padding-bottom:52px}html:not(.en3d) .intro{display:contents}
-  html:not(.en3d) .hueco{order:1;margin-top:390px}html:not(.en3d) .intro .acciones~p,html:not(.en3d) .intro .segundo{order:2}html:not(.en3d) .intro .segundo{margin-top:30px}
-  .en3d #lienzo{height:500px}.en3d .hueco{position:static;width:100%;margin-top:36px}
+  .portada .ancho{gap:0;padding-block:52px}.intro{display:contents}
+  .hueco{order:1;margin-top:clamp(400px,104vw,680px)}.intro .acciones~p,.intro .segundo{order:2}.intro .segundo{margin-top:30px}
+  .en3d .hueco{margin-top:calc(clamp(400px,104vw,680px) - 56px)}.portada .recorrido{background:rgb(9 25 48/.8)}
+  /* La ciudad va entre los botones y la consola; lo que baja del cielo aparece poco a poco */
+  #lienzo{bottom:auto;mask-image:linear-gradient(transparent,#000 34px)}
+  .mini .codigo{visibility:hidden}.mini .bitacora{display:flex;position:absolute;inset:0;justify-content:flex-start;font-size:14px;line-height:22px;padding:14px 20px}
+  .ficha{position:fixed;z-index:4;left:12px;right:12px;bottom:12px}
   .bloque:not(.portada){padding-block:64px}
   .lados{display:block;padding-inline:clamp(20px,5vw,64px)}
   .lados[data-lado=teleco]{background:var(--cielo)}.lados[data-lado=desarrollo]{background:var(--tinta);color:#fff}
@@ -491,7 +502,7 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   .cielo{mask-image:none}
   .soluciones,.empleos,.estudios,.cambios{grid-template-columns:minmax(0,1fr)}
   .soluciones{gap:40px}.soluciones .demo{flex:none}
-  .en3d .portada .ancho{padding-block:40px 470px}.portada .ancho{padding-block:36px 44px}
+  .portada .ancho{padding-block:36px 44px}
   .carril p{font-size:17px}.estado{font-size:15px}.via-tiempo{height:68px}.libre{font-size:14px;line-height:1.25;padding:6px 8px;left:calc(50% + 16px)}
   .pantallas{gap:8px}.pantalla b{padding:7px 8px;font-size:15px}.pantalla>div{padding:12px 8px}
   .cambio{width:100%}.cambio button{flex:1;padding:0 8px}
@@ -505,3 +516,5 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
 @media(hover:none){.con-mouse{display:none}}
 @media(max-width:400px){nav:not(.riel){gap:8px;padding-inline:14px}nav .boton{padding:0 11px;font-size:15px}.marca b{font-size:16px}}
 @media(max-width:340px){nav .boton{padding:0 8px;font-size:14px}.marca b{font-size:14px}}
+@media(max-width:400px){.barra-editor{padding-left:12px;font-size:14px}.barra-editor>*{flex:none}.en3d .barra-editor{gap:7px}.barra-editor button{padding:0 12px;font-size:15px}.sello{padding:2px 7px;font-size:13px}}
+@media(max-width:340px){.barra-editor>span{display:none}}

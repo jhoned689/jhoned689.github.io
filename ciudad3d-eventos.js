@@ -251,20 +251,20 @@ window.darEventos = ({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, 
     if (afuera.has('firewall')) return false;
     const lugar = vocero();
     afuera.add('firewall');
-    const RADIO = 5.4, f = hechas.firewall ??= (() => {
-      const g = new T.Group(), malla = new T.LineSegments(new T.WireframeGeometry(new T.IcosahedronGeometry(RADIO, 5)), new T.LineBasicMaterial({ color: COLOR.cielo, transparent: true, opacity: .42 }));
-      pieza(g, new T.SphereGeometry(RADIO, 48, 24), new T.MeshBasicMaterial({ color: COLOR.cielo, transparent: true, opacity: .1, depthWrite: false })); g.add(malla);
+    const RADIO = 9.3, CIMA = 6, f = hechas.firewall ??= (() => {
+      const g = new T.Group(), malla = new T.LineSegments(new T.WireframeGeometry(new T.IcosahedronGeometry(1, 7).scale(RADIO, CIMA, RADIO)), new T.LineBasicMaterial({ color: COLOR.cielo, transparent: true, opacity: .34 }));
+      pieza(g, new T.SphereGeometry(1, 56, 28).scale(RADIO, CIMA, RADIO), new T.MeshBasicMaterial({ color: COLOR.cielo, transparent: true, opacity: .1, depthWrite: false })); g.add(malla);
       const uno = new T.Group(), piel = mate(rojo); bola(uno, .24, piel, 0, 0, 0);
       new T.IcosahedronGeometry(1, 0).getAttribute('position').array.reduce((l, _, k, a) => (k % 3 ? l : [...l, new T.Vector3(a[k], a[k + 1], a[k + 2])]), []).filter((v, k, l) => l.findIndex(q => q.distanceTo(v) < .01) === k)
         .forEach(v => { const m = pieza(uno, new T.ConeGeometry(.06, .22, 6).translate(0, .3, 0), piel); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.clone().normalize()); });
       fundir(uno);
       const virus = [[-.5, .5], [.42, .35], [0, .75], [-.25, .2], [.62, .55], [.18, .5], [-.68, .3], [.3, .8]].map(([x, z], k) => {
-        const dir = new T.Vector3(x, Math.sqrt(Math.max(.1, 1 - x * x - z * z)), z).normalize(), m = uno.clone(), golpe = brillo('#FFFFFF', 1); g.add(m, golpe);
-        return { m, golpe, dir, fin: dir.clone().multiplyScalar(RADIO + .25), llega: 2.3 + k * .36 };
+        const fin = new T.Vector3(x * RADIO, Math.sqrt(Math.max(.05, 1 - x * x - z * z)) * CIMA + .3, z * RADIO), m = uno.clone(), golpe = brillo('#FFFFFF', 1); g.add(m, golpe);
+        return { m, golpe, fin, llega: 2.3 + k * .36 };
       });
       return { g, virus, corta: recortar(g) };
     })();
-    const n = { t: 0, piso: RADIO }, rotos = new Set();
+    const n = { t: 0, piso: CIMA }, rotos = new Set();
     f.g.rotation.y = frente(); isla.add(f.g);
     const pintar = () => {
       aRas(f.corta, n.piso);
@@ -278,7 +278,7 @@ window.darEventos = ({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, 
     const decir = (lista, tono, dura = 1.7) => mensajes.decir(lugar, enOrden(lista), tono, dura);
     tiempo({ onUpdate: pintar, onComplete() { isla.remove(f.g); afuera.delete('firewall'); } }).to(n, { t: 8, duration: 8, ease: 'none' }, 0)
       .add(() => decir(['ocho intentos raros', 'alguien prueba claves'], 'naranja'), .1).to(n, { piso: .05, duration: 1.4, ease: 'sine.inOut' }, .5).add(() => decir(['firewall.activar()', 'puerto 22: cerrado'], 'ambar'), 1.9)
-      .add(() => decir(['bloqueados: 8 de 8', 'nadie entró, ni el jefe'], 'verde', 2), 5.3).to(n, { piso: RADIO, duration: 1.2, ease: 'sine.in' }, 6.6); // se recoge hacia la antena
+      .add(() => decir(['bloqueados: 8 de 8', 'nadie entró, ni el jefe'], 'verde', 2), 5.3).to(n, { piso: CIMA, duration: 1.2, ease: 'sine.in' }, 6.6); // se recoge hacia la antena
     pintar();
   }
 

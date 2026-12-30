@@ -1,7 +1,7 @@
 // La consola de la portada. Primero muestra el programa completo; cuando termina se encoge y queda como una terminal viva:
 // escribe la orden de cada evento de la ciudad y, entre uno y otro, algo de programadores. Si tocan la torre, falla y se repara sola.
 window.crearConsola = ({ hueco, editor, alCambiar }) => {
-  const lista = editor.querySelector('.bitacora'), sello = editor.querySelector('.sello'), RENGLONES = 6;
+  const lista = editor.querySelector('.bitacora > div'), sello = editor.querySelector('.sello'), RENGLONES = 6;
   // Orden que se escribe al empezar cada evento y lo que responde. Máximo 34 letras para que quepa
   const EVENTOS = {
     avion: ['avion.anunciar(novedades)', 'despegó con letrero'], pato: ['pato.explicar(codigo)', 'el pato ya entendió'], clonar: ['git clone carro', '4 carros, 1 dueño'],
@@ -39,7 +39,9 @@ window.crearConsola = ({ hueco, editor, alCambiar }) => {
   const renglon = (texto, clase) => {
     const p = document.createElement('p');
     p.className = clase; p.textContent = texto; lista.append(p);
-    while (lista.children.length > RENGLONES) lista.firstChild.remove();
+    const angosta = innerWidth <= 1100, caben = angosta ? (rota ? 9 : 4) : RENGLONES + 1, llena = lista.children.length > caben; // en el celular se lee desde arriba, junto a la ciudad
+    while (lista.children.length > caben) lista.firstChild.remove();
+    if (!angosta || llena) gsap.fromTo(lista, { y: 20 }, { y: 0, duration: .24, ease: 'power2.out', overwrite: true }); // los renglones suben, no saltan
     return p;
   };
   const teclear = (texto, listo) => {
@@ -56,14 +58,26 @@ window.crearConsola = ({ hueco, editor, alCambiar }) => {
   const bromear = () => { if (!rota && !cola.length) escribir(...enOrden(BROMAS)); };
   const estado = (texto, tono) => { sello.textContent = texto; sello.dataset.estado = tono; };
 
-  function cambiar(mini) {
-    if (editor.classList.contains('mini') === mini) return;
-    gsap.killTweensOf(editor, 'width,height'); gsap.set(editor, { clearProps: 'width,height' });
-    const antes = { width: editor.offsetWidth, height: editor.offsetHeight };
-    if (mini) hueco.style.minHeight = antes.height + 'px'; // su sitio no cambia: la ciudad no se mueve cuando la consola se encoge
-    editor.classList.toggle('mini', mini);
-    gsap.fromTo(editor, antes, { width: editor.offsetWidth, height: editor.offsetHeight, duration: .65, ease: 'power3.inOut', clearProps: 'width,height', onUpdate: alCambiar, onComplete: alCambiar });
-    if (mini && !lista.children.length) { escribir('python lanzar.py', 'programa terminado, 0 errores'); }
+  // Encoger o abrir: el contenido se va, la caja cambia de tamaño y entra el otro. Nunca saltan las letras
+  let esMini = false, cambio;
+  const boton = editor.querySelector('.ver-codigo');
+  function cambiar(mini, alTerminar) {
+    if (esMini === mini) return alTerminar?.();
+    esMini = mini;
+    boton.textContent = mini ? '</>' : '–'; boton.setAttribute('aria-label', mini ? 'Ver el código' : 'Encoger la consola');
+    const partes = editor.querySelectorAll('.cuerpo,.consola');
+    cambio?.kill();
+    cambio = gsap.timeline().to(partes, { opacity: 0, duration: .18, ease: 'power1.out' }).add(() => {
+      const antes = { width: editor.offsetWidth, height: editor.offsetHeight };
+      gsap.set(editor, { clearProps: 'width,height' });
+      if (mini) hueco.style.minHeight = editor.offsetHeight + 'px'; // su sitio no cambia: la ciudad no se mueve cuando la consola se encoge
+      editor.classList.toggle('mini', mini);
+      const fin = { width: editor.offsetWidth, height: editor.offsetHeight };
+      if (mini && !lista.children.length) escribir('python lanzar.py', 'programa terminado, 0 errores');
+      cambio = gsap.timeline({ onComplete() { gsap.set([editor, ...partes], { clearProps: 'width,height,opacity' }); alCambiar(); alTerminar?.(); } })
+        .fromTo(editor, antes, { ...fin, duration: .7, ease: 'power3.inOut', onUpdate: alCambiar }, 0)
+        .fromTo(partes, { opacity: 0 }, { opacity: 1, duration: .35, stagger: .06, ease: 'power1.out' }, .42);
+    });
   }
 
   return {
@@ -77,8 +91,8 @@ window.crearConsola = ({ hueco, editor, alCambiar }) => {
       broma = gsap.delayedCall(6, bromear);
     },
     compactar: () => cambiar(true),
-    abrir: () => cambiar(false),
-    get mini() { return editor.classList.contains('mini'); },
+    abrir: listo => cambiar(false, listo),
+    get mini() { return esMini; },
     get rota() { return rota; },
     evento(que) {
       if (EVENTOS[que]) { cola.length = 0; escribir(...EVENTOS[que]); }

@@ -498,7 +498,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
       return true;
     }
     const alto = { nube: 2.6, ...extras.altos }[que] ?? .25;
-    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1) // las visitas, en techos despejados
+    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && !reservados.has(k) && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1) // las visitas, en techos despejados
       && mensajes.cabe(puntoMensaje(cuerpos[k].x, cimaDe(k) + alto, cuerpos[k].z), que === 'pato' ? 250 : 190))); // y donde el mensaje no tape nada
     if (i === undefined) return false;
     ({ nube: respaldar, edificio: resolver, ...extras })[que](i);
@@ -507,8 +507,9 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, tiempo, poner, grupoDe, cimaDe, mitad, fundir, columnas, uCrece, bosque, carros, crearSignos, quitarSignos, signos, texturaSobre });
   corteBug = extras.recortar(bicho);
   let senalado = [];
+  const reservados = new Set();
   return {
-    bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, signos,
+    bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, cimaDe, poner, signos, reservar: lista => lista.forEach(i => reservados.add(i)),
     senalar(o) {
       const grupo = o?.tipo === 'edificio' ? grupoDe(o.i) : [];
       if (grupo[0] === senalado[0]) return;
