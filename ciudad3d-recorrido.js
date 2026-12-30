@@ -1,12 +1,19 @@
 // Lo que se arma encima de cada edificio durante el recorrido: un caso que avanza, hojas que se vuelven un reporte,
 // datos que se vuelven barras, una plataforma por capas y una caja registradora.
-window.crearEscenas = ({ T, isla, cuerpos, cimaDe, poner, chispas, texturaSobre, COLOR }) => {
+window.crearEscenas = ({ T, isla, cuerpos, grupoDe, cimaDe, poner, chispas, texturaSobre, COLOR }) => {
   const mate = c => new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .38 }), // con luz propia: de noche también se ven
      plano = c => new T.MeshBasicMaterial({ color: c }), tope = k => Math.min(1, Math.max(0, k));
   const pieza = (padre, geo, mat, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); padre.add(m); return m; };
   const caja = (a, b, c) => new T.BoxGeometry(a, b, c), salto = k => { const q = tope(k); return q === 0 ? 0 : 1 + 2.4 * (q - 1) ** 3 + 1.4 * (q - 1) ** 2; }; // crece y se pasa un poquito
   const visto = (padre, x, y, z, r = .17) => { const g = new T.Group(); pieza(g, new T.CylinderGeometry(r, r, .06, 24).rotateX(Math.PI / 2), mate('#0B7A5B')); const a = pieza(g, caja(r * .35, r * .8, .04), plano('#FFFFFF'), r * .18, r * .06, .04), b = pieza(g, caja(r * .35, r * .5, .04), plano('#FFFFFF'), -r * .3, -r * .1, .04); a.rotation.z = -.7; b.rotation.z = .75; g.position.set(x, y, z); padre.add(g); return g; };
   const hoja = (padre, tono, w = .56, h = .74) => { const g = new T.Group(); pieza(g, caja(w, h, .03), mate('#FFFFFF')); pieza(g, caja(w * .74, h * .13, .01), plano(tono), 0, h * .31, .022); [.08, -.08, -.24].forEach((y, k) => pieza(g, caja(w * (.74 - k * .12), h * .055, .01), plano('#C3D3E4'), -w * .06 * k, y * h * 1.35, .022)); padre.add(g); return g; };
+  // Cada proyecto de la página tiene su edificio, repartidos por la calle de afuera
+  const usados = new Set(), sitios = {}, ids = [...document.querySelectorAll('.detalle[id]')].map(d => d.id.slice(8));
+  ids.forEach((id, k) => {
+    const meta = (k * 7 % ids.length + .5) / ids.length * Math.PI * 2;
+    const i = cuerpos.map((_, j) => j).filter(j => !cuerpos[j].y && cuerpos[j].alto > .6 && cuerpos[j].dist > 6 && !usados.has(j) && grupoDe(j).length === 1).sort((a, b) => Math.cos(cuerpos[b].angulo - meta) - Math.cos(cuerpos[a].angulo - meta))[0], { x, z, angulo } = cuerpos[i];
+    usados.add(i); sitios[id] = { x, z, angulo, techo: cimaDe(i) };
+  });
   // Techos de alrededor: de ahí vienen los datos y hacia allá van los avisos
   const vecinos = (p, n) => cuerpos.map((e, i) => ({ i, x: e.x - p.x, z: e.z - p.z, y: cimaDe(i) - p.techo, e })).filter(q => !q.e.y && q.e.alto > .5 && Math.hypot(q.x, q.z) > .9).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(0, n);
   const giro = new T.Vector3(), ARRIBA = new T.Vector3(0, 1, 0);
@@ -66,15 +73,17 @@ window.crearEscenas = ({ T, isla, cuerpos, cimaDe, poner, chispas, texturaSobre,
     },
   };
   // Mil luces: una por cada persona
-  const luces = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false })), sitios = Array.from({ length: 1000 }, (_, k) => { const a = k * 2.39996, r = Math.sqrt((k + .5) / 1000) * 8.7; return [Math.sin(a) * r, .5 + k * 7 % 23 / 23 * 3.2, Math.cos(a) * r, r]; });
-  luces.geometry.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(3000), 3)); luces.geometry.setAttribute('color', new T.Float32BufferAttribute(sitios.flatMap((_, k) => new T.Color([COLOR.ambar, '#FFFFFF', COLOR.verde, COLOR.rosa][k % 4]).toArray()), 3)); luces.frustumCulled = false;
+  const luces = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0, depthWrite: false })), puntos = Array.from({ length: 1000 }, (_, k) => { const a = k * 2.39996, r = Math.sqrt((k + .5) / 1000) * 8.7; return [Math.sin(a) * r, .5 + k * 7 % 23 / 23 * 3.2, Math.cos(a) * r, r]; });
+  luces.geometry.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(3000), 3)); luces.geometry.setAttribute('color', new T.Float32BufferAttribute(puntos.flatMap((_, k) => new T.Color([COLOR.ambar, '#FFFFFF', COLOR.verde, COLOR.rosa][k % 4]).toArray()), 3)); luces.frustumCulled = false;
   let viva = null, tFinal = -1;
   const quitar = v => { isla.remove(v.g); v.g.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); };
   return {
-    armar(id, p) {
+    sitio: id => sitios[id],
+    // espera: segundos mientras llega la cámara; cara: hacia dónde queda la cámara
+    armar(id, p, espera, cara) {
       this.limpiar();
       const g = new T.Group(); g.position.set(p.x, p.techo, p.z); isla.add(g);
-      viva = { g, t: -1.15, pintar: ESCENAS[id](g, p) }; // espera a que llegue la cámara
+      viva = { g, cara, t: -espera, pintar: ESCENAS[id](g, p) };
       viva.pintar(-1, () => giro);
     },
     celebrar() { this.limpiar(); tFinal = 0; isla.add(luces); },
@@ -83,10 +92,10 @@ window.crearEscenas = ({ T, isla, cuerpos, cimaDe, poner, chispas, texturaSobre,
       if (tFinal >= 0) { tFinal = -1; isla.remove(luces); cuerpos.forEach((_, i) => poner([i], 2, 0)); }
     },
     avanzar(dt) {
-      if (viva) { viva.t += dt; viva.g.rotation.y = -isla.rotation.y; viva.pintar(viva.t, (x, y, z) => giro.set(x, y, z).applyAxisAngle(ARRIBA, isla.rotation.y)); }
+      if (viva) { viva.t += dt; const a = viva.cara(); viva.g.rotation.y = a; viva.pintar(viva.t, (x, y, z) => giro.set(x, y, z).applyAxisAngle(ARRIBA, -a)); }
       if (tFinal >= 0) {
         tFinal += dt; const a = luces.geometry.attributes.position;
-        sitios.forEach(([x, y, z, r], k) => { const u = tope((tFinal - .5 - r * .13) / 1.1), s = 1 - (1 - u) ** 3; a.setXYZ(k, x, s * y + Math.sin(tFinal * 1.6 + k) * .08 * s, z); }); a.needsUpdate = true; luces.material.opacity = tope((tFinal - .4) / .8);
+        puntos.forEach(([x, y, z, r], k) => { const u = tope((tFinal - .5 - r * .13) / 1.1), s = 1 - (1 - u) ** 3; a.setXYZ(k, x, s * y + Math.sin(tFinal * 1.6 + k) * .08 * s, z); }); a.needsUpdate = true; luces.material.opacity = tope((tFinal - .4) / .8);
         cuerpos.forEach((e, i) => poner([i], 2, Math.max(0, 1 - Math.abs(tFinal * 6 - 3 - Math.hypot(e.x, e.z)) * .5)));
       }
     },

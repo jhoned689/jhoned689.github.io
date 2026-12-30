@@ -32,7 +32,7 @@ window.crearMensajes = ({ portada, intro, editor }, { lugares, torre }) => {
     if (performance.now() - medido < 200) return;
     medido = performance.now(); marco = portada.getBoundingClientRect();
     const zona = (el, aire) => { const r = el.getBoundingClientRect(); return { izq: r.left - marco.left - aire, der: r.right - marco.left + aire, arriba: r.top - marco.top - aire, abajo: r.bottom - marco.top + aire }; };
-    fijas = [zona(editor, 10), ...[...portada.querySelectorAll('.ficha:not([hidden])')].map(e => zona(e, 8)), ...[...intro.children].map(e => zona(e, 8))];
+    fijas = [zona(editor, 10), ...[...intro.children].map(e => zona(e, 8))];
   }
   function libre(caja, sinVivos) {
     medir();

@@ -1,5 +1,5 @@
 // El clima de Bogotá en la ciudad: nubes, lluvia, tormenta o niebla. La lluvia es un solo dibujo que baja y vuelve a empezar.
-window.crearClima = ({ T, escena, COLOR, alTinte }) => {
+window.crearClima = ({ T, escena, camara, COLOR, alTinte }) => {
   const ALTO = 14, TIPOS = { despejado: [0, 0, 1], nubes: [.6, 0, .94], nublado: [1, 0, .86], niebla: [1, 0, .82], llovizna: [1, .35, .84], lluvia: [1, 1, .76], tormenta: [1, 1, .64] }; // nubes, lluvia, luz
   const n = { nubes: 0, lluvia: 0 }, techo = new T.Plane(new T.Vector3(0, -1, 0), 9.4), piso = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const gotas = [];
@@ -17,7 +17,7 @@ window.crearClima = ({ T, escena, COLOR, alTinte }) => {
     TIPOS: Object.keys(TIPOS),
     avanzar(dt) {
       reloj += dt;
-      if ((nubes.visible = n.nubes > .01)) { let k = 0; SITIOS.forEach(([x, y, z, s], i) => { const t = Math.min(1, Math.max(0, n.nubes * 2 - i * .25)); COPOS.forEach(([a, b, c, r], j) => { guia.position.set(x + Math.sin(reloj * .12 + i * 2) * .7 + a * s, y + Math.sin(reloj * .5 + i) * .08 + b * s, z + c * s); guia.scale.setScalar(Math.max(.001, r * s * t * (1 + Math.sin(reloj * .8 + j + i) * .03))); guia.updateMatrix(); nubes.setMatrixAt(k++, guia.matrix); }); }); nubes.instanceMatrix.needsUpdate = true; }
+      if ((nubes.visible = n.nubes > .01)) { let k = 0; SITIOS.forEach(([x, y, z, s], i) => { const t = Math.min(1, Math.max(0, n.nubes * 2 - i * .25)) * Math.min(1, Math.max(0, camara.position.distanceTo(guia.position.set(x, y, z)) / 5 - 1.4)); /* se abren si la cámara pasa cerca */ COPOS.forEach(([a, b, c, r], j) => { guia.position.set(x + Math.sin(reloj * .12 + i * 2) * .7 + a * s, y + Math.sin(reloj * .5 + i) * .08 + b * s, z + c * s); guia.scale.setScalar(Math.max(.001, r * s * t * (1 + Math.sin(reloj * .8 + j + i) * .03))); guia.updateMatrix(); nubes.setMatrixAt(k++, guia.matrix); }); }); nubes.instanceMatrix.needsUpdate = true; }
       if ((lluvia.visible = n.lluvia > .01)) { lluvia.position.y = -(reloj * 15 % ALTO); lluvia.material.opacity = n.lluvia * .55; }
       if (rayo && (rayo -= dt) <= 0) { rayo = 7 + reloj * 3.7 % 5; alTinte(1.15, .08); gsap.delayedCall(.16, () => alTinte(TIPOS.tormenta[2], .5)); } // un relámpago suave cada tanto
     },

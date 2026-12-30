@@ -19,8 +19,6 @@
     pausa: true, // la ciudad no lanza eventos mientras corre el programa por primera vez ni mientras se repara
     alTocar: k => romper(k),
     alEvento: que => consola?.evento(que),
-    proyectos: leerProyectos(),
-    alProyecto: id => abrirProyecto(id),
     alSenalar: k => lineas.forEach(l => l.classList.toggle('sugerida', !!k && l.dataset.paso === k)),
   };
 
@@ -111,7 +109,6 @@
     if (saludado) return;
     saludado = true;
     consola.escribir('reloj.hora()', `son las ${new Date().toTimeString().slice(0, 5)}: modo ${NOMBRES[momento]}`);
-    escena.invitar?.();
     mirarClima();
     if (quiereRecorrido) recorrer();
   }
@@ -119,7 +116,7 @@
   const REPARACION = { ARREGLOS: [3.1, 4.4, 5.7], REINICIO: 7.6 }; // segundos: los comparten la consola y la ciudad
   function romper(zona) {
     if (!consola || consola.rota || contexto.pausa || cola.length) return;
-    ficha?.cerrar(); contexto.pausa = true;
+    contexto.pausa = true;
     consola.fallar(zona, REPARACION, () => { contexto.pausa = false; });
     escena.fallar?.(REPARACION);
   }
@@ -127,7 +124,7 @@
   const botonJugar = editor.querySelector('.jugar');
   function jugar() {
     if (!escena.jugar || consola.rota || contexto.pausa || cola.length) return;
-    ficha.cerrar(); contexto.pausa = true;
+    contexto.pausa = true;
     consola.compactar(); consola.empezarJuego();
     gsap.delayedCall(2.2, () => { botonJugar.textContent = 'Salir'; escena.jugar({ alMarcar: consola.marcar, alTerminar(puntos) {
       let record = 0;
@@ -140,26 +137,15 @@
   const correrTodo = () => ir(...(pos > 0 ? [{ t: 0, tope: 6 }] : []), { t: total, tope: NATURAL });
   function ejecutarTodo() {
     if (!listo || consola?.rota) return;
-    ficha?.cerrar();
     consola ? consola.abrir(correrTodo) : correrTodo();
   }
 
-  // ---------- Proyectos: al tocar su edificio
-  const ficha = conMovimiento ? crearFicha(hueco, () => escena.visitar?.(null)) : null;
-  const botonRecorrido = portada.querySelector('.recorrido'), proyecto = id => contexto.proyectos.find(p => p.id === id);
-  let desdeY = 0, quiereRecorrido = false; // si lo piden antes de que termine el programa, arranca al terminar
-  const verEnPagina = p => { ficha.cerrar(); irA(p.seccion); };
-  function abrirProyecto(id) {
-    if (consola.rota || cola.length) return;
-    const p = proyecto(id);
-    desdeY = scrollY;
-    ficha.mostrar({ titulo: p.titulo, partes: [['El problema.', p.problema], ['Mi solución.', p.solucion], ['El resultado.', p.resultado]], con: p.con, botones: [['Ver en la página', () => verEnPagina(p), 'lleno']] });
-    escena.visitar(id);
-  }
+  const botonRecorrido = portada.querySelector('.recorrido');
+  let quiereRecorrido = false; // si lo piden antes de que termine el programa, arranca al terminar
   // El recorrido va a pantalla completa (recorrido.js)
   const recorrido = escena.entrarRecorrido ? crearRecorrido({
-    escena: { proyecto, entrar: escena.entrarRecorrido, volar: escena.volar, salir: escena.salirRecorrido },
-    alEmpezar() { ficha.cerrar(); consola.compactar(); contexto.pausa = true; }, alSalir() { contexto.pausa = false; }, verProyectos: () => irA('automatizacion'),
+    escena: { entrar: escena.entrarRecorrido, volar: escena.volar, salir: escena.salirRecorrido },
+    alEmpezar() { consola.compactar(); contexto.pausa = true; }, alSalir() { contexto.pausa = false; }, verProyectos: () => irA('automatizacion'),
   }) : null;
   function recorrer() {
     if (!saludado) { quiereRecorrido = true; return; }
@@ -168,7 +154,6 @@
   }
   botonRecorrido.hidden = !recorrido;
   botonRecorrido.addEventListener('click', recorrer);
-  addEventListener('scroll', () => ficha?.abierta && Math.abs(scrollY - desdeY) > innerHeight * .6 && ficha.cerrar(), { passive: true }); // si se van a otra sección, se cierra
 
   // ---------- Clima de Bogotá (Open-Meteo). Si no responde, no pasa nada
   const CLIMAS = [[0, 'despejado', 'despejado'], [2, 'nubes', 'con algunas nubes'], [3, 'nublado', 'nublado'], [48, 'niebla', 'con niebla'], [57, 'llovizna', 'con llovizna'], [67, 'lluvia', 'lloviendo'], [77, 'nublado', 'muy frío'], [82, 'lluvia', 'con aguaceros'], [99, 'tormenta', 'con tormenta']];

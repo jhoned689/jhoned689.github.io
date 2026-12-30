@@ -343,45 +343,60 @@ window.ciudad3D = async (contexto) => {
       .to(n, { v: noche, onUpdate() { puntosCielo.material.opacity = n.v * .75; luna.visible = n.v > .3; luna.children.forEach(m => { m.material.opacity = tope((n.v - .3) / .7) * (m === haloLuna ? .28 : 1); }); } }, 0);
   }
   const tope = k => Math.min(1, Math.max(0, k));
-  const clima = crearClima({ T, escena, COLOR, alTinte(luz, duration) { luzClima = luz; const [r, g, b] = AMBIENTES[momento].tinte; gsap.to(uAmbiente.value, { r: r * luz, g: g * luz, b: b * luz, duration, overwrite: true }); } });
+  const clima = crearClima({ T, escena, camara, COLOR, alTinte(luz, duration) { luzClima = luz; const [r, g, b] = AMBIENTES[momento].tinte; gsap.to(uAmbiente.value, { r: r * luz, g: g * luz, b: b * luz, duration, overwrite: true }); } });
 
-  // ---------- Recorrido: la ciudad pasa a pantalla completa y la cámara vuela de un edificio a otro.
-  // No se mueve la cámara sino el encuadre: se acerca (z) y deja el punto p donde no lo tapa el texto (sx, sy)
+  // ---------- Recorrido: la ciudad pasa a pantalla completa y la cámara se suelta: persigue carros, sube a la torre y vuela por las calles.
+  // Cada toma dice, según el tiempo, dónde va el ojo (ángulo a, distancia r a la torre, altura y), qué mira (m) y cuánto abarca (f)
   let cine = null;
-  const sitioLienzo = document.createComment('ciudad'), foco = new T.Vector3();
+  const sitioLienzo = document.createComment('ciudad'), ojo = new T.Vector3(), mira = new T.Vector3(), suave = k => k * k * (3 - 2 * k), entre = (a, b, k) => a + (b - a) * k, polar = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r];
+  const lejanas = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#CFE2F5', size: 2, sizeAttenuation: false, transparent: true, opacity: .7, depthWrite: false })); // estrellas por todos lados, para cuando se mira al horizonte
+  lejanas.geometry.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 420 }, () => { const a = Math.random() * 6.283, y = Math.random() * 1.1 - .25, r = Math.sqrt(Math.max(.05, 1 - y * y)); return [Math.sin(a) * r * 90, y * 90, Math.cos(a) * r * 90]; }).flat(), 3));
   function encuadrarCine() {
     const W = lienzo.clientWidth || innerWidth, H = lienzo.clientHeight || innerHeight, alta = H > W;
-    cine.base = alta ? Math.min(W / 15, H / 24) : Math.min(W / 21, H / 17); cine.sx = alta ? W / 2 : W * .69; cine.sy = H * (!alta ? .54 : H < W * 1.9 ? .35 : .4);
-    Object.assign(vista, { W, H });
+    cine.alta = alta; cine.sx = alta ? W / 2 : W * .69; cine.sy = H * (!alta ? .5 : H < W * 1.9 ? .35 : .4);
+    Object.assign(vista, { W, H, cx: W / 2, cy: H / 2, u: Math.min(W, H) / 20 });
     dibujante.setPixelRatio(Math.min(devicePixelRatio, nitidez)); dibujante.setSize(W, H, false);
-    const lejos = H / (2 * Math.tan(FOV * Math.PI / 360) * cine.base);
-    camara.aspect = W / H; camara.near = lejos - 30 > 1 ? lejos - 30 : 1; camara.far = lejos + 30;
-    camara.position.set(0, Math.sin(ELEVACION) * lejos, Math.cos(ELEVACION) * lejos); camara.lookAt(0, 0, 0); camara.updateMatrixWorld();
+    camara.aspect = W / H; camara.near = .08; camara.far = 160;
+    camara.setViewOffset(W, H, W / 2 - cine.sx, H / 2 - cine.sy, W, H); // lo que se mira queda donde no lo tapa el texto
   }
-  function apuntar() {
-    const { W, H } = vista; isla.localToWorld(foco.copy(cine.p)).applyMatrix4(camara.matrixWorldInverse);
-    const f = H / (2 * Math.tan(FOV * Math.PI / 360)) * cine.z, cx = cine.sx - foco.x / -foco.z * f, cy = cine.sy + foco.y / -foco.z * f;
-    camara.zoom = cine.z; camara.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H); Object.assign(vista, { cx, cy, u: cine.base * cine.z });
+  // De una toma a la otra se rodea la torre, sin atravesarla, y se pasa por encima de los techos
+  const mezclar = (p, q, k) => { const giro = Math.atan2(Math.sin(q.a - p.a), Math.cos(q.a - p.a)), salto = Math.min(3, Math.abs(giro) * 1.6 + Math.abs(q.r - p.r) * .12); return { a: p.a + giro * k, r: entre(p.r, q.r, k), y: entre(p.y, q.y, k) + Math.sin(k * Math.PI) * salto, m: p.m.map((n, i) => entre(n, q.m[i], k)), f: entre(p.f, q.f, k) }; };
+  function apuntar(dt) {
+    cine.t += dt;
+    let q = cine.desde;
+    cine.tomas.forEach(([inicio, toma, dura = 1.15]) => { const t = cine.t - inicio; if (t > 0) q = t >= dura ? toma(t) : mezclar(q, toma(t), suave(t / dura)); });
+    cine.va = q;
+    camara.fov = 2 * Math.atan(Math.tan(q.f * Math.PI / 360) / Math.min(1, camara.aspect) ** .6) * 180 / Math.PI; // en vertical abarca más
+    camara.position.copy(isla.localToWorld(ojo.set(...polar(q.a, q.r, q.y)))); camara.lookAt(isla.localToWorld(mira.set(...q.m))); camara.updateProjectionMatrix(); camara.updateMatrixWorld();
   }
   function entrarRecorrido(cuadro) {
-    cine = { z: .9, p: new T.Vector3(0, 3, 0), giro: giro.va, incl: 0 };
+    cine = { t: 0, tomas: [], desde: { a: -giro.va, r: 3.6, y: 3.4, m: [0, 5.5, 0], f: 58 } };
     lienzo.replaceWith(sitioLienzo); cuadro.append(lienzo); Object.assign(lienzo.style, { top: '', height: '' });
-    cable.visible = false; mensajes.vaciar(); encuadrar(); pedir();
+    cable.visible = false; puntosCielo.visible = false; escena.add(lejanas); mensajes.vaciar(); encuadrar(); pedir();
   }
-  // De una parada a otra se aleja un poco, gira y se vuelve a acercar; al llegar sigue girando despacio
+  const VIAJE = 1.75; // lo que dura el paseo antes de llegar al edificio
   function volar({ id, final }) {
-    const p = id && edificios.de(id), alta = vista.H > vista.W, zMeta = p ? (alta ? 3.7 : 3.1) : final ? (alta ? 1.12 : 1.05) : alta ? 3 : 2.6, punto = p ? [p.x, p.techo + .95, p.z] : final ? [0, 1.6, 0] : [0, 9.6, 0];
-    const gira = p ? -p.angulo - .2 : cine.giro + (final ? 2.4 : 1.2), falta = p ? Math.atan2(Math.sin(gira - cine.giro), Math.cos(gira - cine.giro)) : gira - cine.giro, meta = cine.giro + falta;
-    gsap.killTweensOf([cine, cine.p]);
-    const t = gsap.timeline({ onUpdate: pedir }).to(cine.p, { x: punto[0], y: punto[1], z: punto[2], duration: 1.5, ease: 'power3.inOut' }, 0).to(cine, { giro: meta, duration: 1.6, ease: 'power3.inOut' }, 0).to(cine, { giro: meta + .4, duration: 7, ease: 'none' }, 1.6);
-    if (p || final) t.to(cine, { z: Math.min(cine.z, zMeta) * .62, incl: .1, duration: .6, ease: 'power2.in' }, 0).to(cine, { z: zMeta, incl: final ? .12 : -.06, duration: 1.05, ease: 'power3.out' }, .6).to(cine, { z: zMeta * (final ? .92 : 1.1), duration: 5, ease: 'none' }, 1.65);
-    else t.fromTo(cine, { z: 1 }, { z: zMeta, duration: 1.5, ease: 'power3.inOut' }, 0).to(cine.p, { y: 3.4, duration: 1.9, ease: 'power2.inOut' }, 2.4).to(cine, { z: 1.05, duration: 1.9, ease: 'power2.inOut' }, 2.4); // de la antena a toda la ciudad
-    if (p) escenas.armar(id, p); else if (final) { escenas.celebrar(); gsap.delayedCall(.6, () => cine && ondas.timeScale(1).restart()); } else { escenas.limpiar(); gsap.delayedCall(1.1, () => cine && ondas.timeScale(1).restart()); }
+    const p = id && escenas.sitio(id), lejos = cine.alta ? 1.28 : 1, a0 = cine.va?.a ?? cine.desde.a, R = p && Math.hypot(p.x, p.z);
+    const detras = (c, d, y) => { const r = c.r + c.carril, a = c.ang - c.sentido * d / r, m = polar(c.ang + c.sentido * .1, r, .35); return { a, r, y, m, f: 52 }; }; // d negativo: por delante del carro
+    const llegar = (lado, d = 5.4, alto = 1.7) => t => ({ a: p.angulo + lado * (.34 - Math.min(t, 9) * .055), r: R + d, y: p.techo + alto - Math.min(t, 6) * .08, m: [p.x, p.techo + .95, p.z], f: 40 });
+    const acercar = (c, d) => { if (!c.ocupado) c.ang = p.angulo - c.sentido * d; return c; }; // el carro ya va camino al edificio
+    const TOMAS = {
+      casos() { const c = acercar(vida.carros.find(q => q.correo), .5); return [[0, t => detras(c, 2.3 - t * .25, 1.05), .9], [VIAJE, llegar(-1)]]; },
+      union: () => [[0, t => ({ a: p.angulo + 2.3 - t * .75, r: 1.75, y: 10.6, m: polar(p.angulo + 1.5 - t * .8, 9, 3.4 - t * .5), f: 62 }), .95], [VIAJE + .2, t => ({ a: p.angulo + .22 - Math.min(t, 9) * .04, r: R - 4.7, y: p.techo + 2.9 - Math.min(t, 6) * .06, m: [p.x, p.techo + .95, p.z], f: 42 })]],
+      api: () => [[0, t => { const a = p.angulo + 2.15 - suave(Math.min(1, t / 2.4)) * 1.75; return { a, r: 7.85, y: .95, m: polar(a - .42, 7.7, .85), f: 66 }; }, .8], [VIAJE + .1, llegar(1)]],
+      modulos: () => [[0, t => ({ a: p.angulo + .05 * Math.sin(t * 3), r: R + .9 + t * .5, y: p.techo + 9.5 - t * 1.6, m: [p.x, p.techo, p.z], f: 46 }), .95], [VIAJE, llegar(-1, 5.8, 2)]],
+      caja() { const c = acercar(vida.carros.filter(q => !q.correo && !q.ocupado).sort((x, y) => y.r - x.r)[0] ?? vida.carros[0], .55); return [[0, t => detras(c, -2 - t * .2, .62), .9], [VIAJE, llegar(1)]]; },
+    };
+    cine.desde = cine.va ?? cine.desde; cine.t = 0;
+    cine.tomas = p ? TOMAS[id]() : final ? [[0, t => { const k = suave(Math.min(1, t / 4.2)); return { a: a0 + .5 + t * .16, r: entre(10.6, 22 * lejos, k), y: entre(1.3, 11.5 * lejos, k), m: [0, entre(2.6, 2.4, k), 0], f: 42 }; }, 1.2]]
+      : [[0, t => { const k = suave(Math.min(1, t / 2.5)), z = suave(Math.min(1, Math.max(0, t - 2.4) / 2)); return { a: a0 + t * .95, r: entre(3.6, 23 * lejos, z), y: entre(entre(3.4, 12.4, k), 10 * lejos, z), m: [0, entre(entre(5.5, 10.9, k), 3.2, z), 0], f: entre(58, 42, z) }; }, .01]];
+    if (p) escenas.armar(id, p, id === 'union' ? .9 : 1.6, () => Math.atan2(camara.position.x - isla.localToWorld(mira.set(p.x, 0, p.z)).x, camara.position.z - mira.z) - isla.rotation.y); else if (final) escenas.celebrar(); else escenas.limpiar();
+    if (!p) gsap.delayedCall(1.4, () => cine && ondas.timeScale(1).restart());
+    pedir();
   }
   function salirRecorrido() {
-    gsap.killTweensOf([cine, cine.p]); escenas.limpiar();
-    giro.va = cine.giro - Math.round(cine.giro / (Math.PI * 2)) * Math.PI * 2; giro.meta = giro.vel = giro.raton = giro.metaX = 0; giro.vaX = cine.incl;
-    cine = null; camara.zoom = 1; sitioLienzo.replaceWith(lienzo); cable.visible = true;
+    escenas.limpiar(); escena.remove(lejanas); puntosCielo.visible = true;
+    cine = null; camara.fov = FOV; sitioLienzo.replaceWith(lienzo); cable.visible = true;
     encuadrar(); pedir();
   }
 
@@ -415,9 +430,7 @@ window.ciudad3D = async (contexto) => {
   const puntoMensaje = (x, y, z, r = .5) => { const q = enPantalla(v2.set(x, y, z)); return { x: q.x, y: q.y + lienzo.offsetTop, r: r * vista.u }; }; // r: cuánto ocupa a los lados quien habla
   const vida = darVida({ T, isla, camara, cuerpos, geo, mensajes, brillo, COLOR, ALTO_TORRE, mitad, fundir, columnas, uCrece, bosque, pedir: () => pedir(),
     puntoMensaje });
-  const edificios = crearEdificios({ T, isla, cuerpos, grupoDe: vida.grupoDe, cimaDe: vida.cimaDe, poner: vida.poner, brillo, chispas: vida.extras.chispas, puntoMensaje, mensajes, COLOR, ALTO_TORRE, proyectos: contexto.proyectos });
-  vida.reservar(edificios.lista.map(p => p.i)); // ahí no se paran las visitas
-  const escenas = crearEscenas({ T, isla, cuerpos, cimaDe: vida.cimaDe, poner: vida.poner, chispas: vida.extras.chispas, texturaSobre: vida.texturaSobre, COLOR });
+  const escenas = crearEscenas({ T, isla, cuerpos, grupoDe: vida.grupoDe, cimaDe: vida.cimaDe, poner: vida.poner, chispas: vida.extras.chispas, texturaSobre: vida.texturaSobre, COLOR });
   const juego = crearJuego({ T, isla, cuerpos, bicho: vida.bicho, extras: vida.extras, grupoDe: vida.grupoDe, mensajes, COLOR, ALTO_TORRE, enPantalla: p => enPantalla(p),
     puntoMensaje });
   // Con los carritos en marcha se dibuja siempre, pero solo mientras la portada está a la vista
@@ -470,17 +483,17 @@ window.ciudad3D = async (contexto) => {
     rapidez += ((objetivo - giro.va) * k / dt - rapidez) * Math.min(1, dt * 14);
     if (Math.abs(rapidez) > 6.5 && (arrastre || Math.abs(giro.vel) > 3)) vida.centrifugar(Math.sign(rapidez)); // solo si alguien la hizo girar
     giro.va += (objetivo - giro.va) * k; giro.vaX += (giro.metaX - giro.vaX) * k;
-    isla.rotation.y = cine ? cine.giro : giro.va; inclina.rotation.x = cine ? cine.incl : giro.vaX;
-    if (cine) apuntar();
+    isla.rotation.y = giro.va; inclina.rotation.x = cine ? 0 : giro.vaX;
     seguirAgenda(dt);
     vida.avanzar(dt);
+    if (cine) { isla.updateWorldMatrix(true, false); apuntar(dt); }
     juego.avanzar(dt);
     clima.avanzar(dt);
     escenas.avanzar(dt);
     cielo.avanzar(dt);
     dibujante.render(escena, camara);
     mensajes.seguir();
-    vivo = (aLaVista && !document.hidden) || pedido || arrastre || Math.abs(objetivo - giro.va) > .0006 || Math.abs(giro.vel) > .004 || Math.abs(giro.metaX - giro.vaX) > .0004;
+    vivo = (cine && !document.hidden) || (aLaVista && !document.hidden) || pedido || arrastre || Math.abs(objetivo - giro.va) > .0006 || Math.abs(giro.vel) > .004 || Math.abs(giro.metaX - giro.vaX) > .0004;
     pedido = false;
     if (vivo) requestAnimationFrame(cuadro);
   }
@@ -502,8 +515,6 @@ window.ciudad3D = async (contexto) => {
     if (alto > .3 && alto < ALTO_TORRE + .6 && Math.abs(x - cx) < (.55 + .75 * (1 - alto / ALTO_TORRE) ** 1.6) * u) return 'enviar';
     if (cerca(centroTablero, 1.5)) return 'actualizar';
     objeto = vida.bajo(x / vista.W * 2 - 1, 1 - y / vista.H * 2);
-    const proyecto = objeto?.tipo === 'edificio' && edificios.deEdificio(objeto.i);
-    if (proyecto) objeto = { tipo: 'proyecto', i: objeto.i, proyecto };
     if (objeto) return objeto.tipo;
     const dx = (x - cx) / (RADIO * u), dy = (y - cy) / (RADIO * u * Math.sin(ELEVACION) * (y > cy ? 1.2 : 1.05));
     return Math.hypot(dx, y < cy ? Math.max(0, -dy - .16) : dy) < 1.01 ? 'conectar' : null;
@@ -511,7 +522,7 @@ window.ciudad3D = async (contexto) => {
   let sobre = null, saludo = false;
   const colorBorde = new T.Color(COLOR.cielo), colorVivo = new T.Color(COLOR.ambar);
   function senalar(zona, e) {
-    vida.senalar(zona ? objeto : null); edificios.senalar(zona === 'proyecto' ? objeto.proyecto : null);
+    vida.senalar(zona ? objeto : null);
     if (zona === sobre) return;
     if (!sobre !== !zona) gsap.to(borde.material.color, { ...(({ r, g, b }) => ({ r, g, b }))(zona ? colorVivo : colorBorde), duration: .24, onUpdate: pedir });
     if (zona && !saludo && e?.movementX) { saludo = true; giro.vel += Math.sign(e.movementX) * 1.1; } // la primera vez cede un poco: se nota que gira
@@ -553,7 +564,7 @@ window.ciudad3D = async (contexto) => {
     arrastre = null; sobre = null;
     cielo.soltar();
     senalar(bajoElMouse(e));
-    if (recorrido < 5 && e.type === 'pointerup') tocado?.tipo === 'proyecto' ? contexto.alProyecto(tocado.proyecto.id) : tocado ? (['vuelo', 'isla'].includes(tocado.tipo) ? cielo : vida).tocar(tocado) : alTocar(zona); // la torre y el tablero ejecutan su línea; carritos y edificios, lo suyo
+    if (recorrido < 5 && e.type === 'pointerup') tocado ? (['vuelo', 'isla'].includes(tocado.tipo) ? cielo : vida).tocar(tocado) : alTocar(zona); // la torre y el tablero ejecutan su línea; carritos y edificios, lo suyo
     pedir();
   };
   lienzo.addEventListener('pointerup', soltar);
@@ -615,10 +626,7 @@ window.ciudad3D = async (contexto) => {
     },
     cable: () => { tender(); pedir(); },
     ambientar, clima: clima.poner,
-    invitar() { gsap.delayedCall(1.4, () => !contexto.pausa && edificios.invitar()); },
     entrarRecorrido, volar, salirRecorrido,
-    // Al abrir una ficha, la torre le manda un rayo a su edificio
-    visitar(id) { const p = id && edificios.de(id); edificios.elegir(p || null); if (p) edificios.alumbrar(p); pedir(); },
     jugar(avisos) { mensajes.activar(false); lienzo.style.cursor = 'crosshair'; juego.iniciar({ ...avisos, alTerminar(puntos) { lienzo.style.cursor = ''; mensajes.activar(true); avisos.alTerminar(puntos); } }); },
     dejarJuego: juego.terminar,
     fallar({ ARREGLOS, REINICIO }) {

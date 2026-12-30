@@ -32,6 +32,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     poner(new T.BoxGeometry(.42, .3, .28), pintura, -.08, .22, 0); poner(new T.BoxGeometry(.18, .2, .26), franja, .22, .17, 0); poner(new T.BoxGeometry(.05, .09, .22), vidrio, .295, .22, 0);
     poner(new T.BoxGeometry(.43, .05, .29), franja, -.08, .1, 0); poner(formas.farol, luz, .06, 0, 0);
     [-1, 1].forEach(l => poner(new T.PlaneGeometry(.24, .16), sobre, -.08, .25, l * .146, l < 0 ? Math.PI : 0));
+    poner(new T.PlaneGeometry(.21, .14), sobre, -.292, .25, 0, -Math.PI / 2);
     [-.17, .17].forEach(x => poner(formas.llanta, caucho, x, .06, 0));
     isla.add(malla);
     return { malla, pintura, correo: true, r: 7.85, vel: .74, sentido: 1, carril: .14, ang: 5.14, // por la calle de afuera, que es la más ancha
@@ -498,7 +499,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
       return true;
     }
     const alto = { nube: 2.6, ...extras.altos }[que] ?? .25;
-    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && !reservados.has(k) && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1) // las visitas, en techos despejados
+    const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1) // las visitas, en techos despejados
       && mensajes.cabe(puntoMensaje(cuerpos[k].x, cimaDe(k) + alto, cuerpos[k].z), que === 'pato' ? 250 : 190))); // y donde el mensaje no tape nada
     if (i === undefined) return false;
     ({ nube: respaldar, edificio: resolver, ...extras })[que](i);
@@ -507,11 +508,10 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, tiempo, poner, grupoDe, cimaDe, mitad, fundir, columnas, uCrece, bosque, carros, crearSignos, quitarSignos, signos, texturaSobre });
   corteBug = extras.recortar(bicho);
   let senalado = [];
-  const reservados = new Set();
   return {
-    bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, cimaDe, poner, signos, texturaSobre, reservar: lista => lista.forEach(i => reservados.add(i)),
+    bajo, centrifugar, lanzar, fallar, bicho, carros, extras, grupoDe, cimaDe, poner, signos, texturaSobre,
     senalar(o) {
-      const grupo = ['edificio', 'proyecto'].includes(o?.tipo) ? grupoDe(o.i) : [];
+      const grupo = o?.tipo === 'edificio' ? grupoDe(o.i) : [];
       if (grupo[0] === senalado[0]) return;
       poner(senalado, 2, 0); poner(grupo, 2, 1); senalado = grupo;
     },

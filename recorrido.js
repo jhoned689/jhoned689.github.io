@@ -21,7 +21,7 @@ window.crearRecorrido = ({ escena, alEmpezar, alSalir, verProyectos }) => {
 
   // El título entra palabra por palabra, desde abajo
   function contar({ titulo, texto, cuenta, final, id }) {
-    const h = nodo('h2', ''), p = nodo('p', ''), con = id && escena.proyecto(id)?.con;
+    const h = nodo('h2', ''), p = nodo('p', ''), con = id && document.querySelector(`#detalle-${id} .con`)?.textContent;
     h.setAttribute('aria-label', titulo);
     h.append(...titulo.split(' ').flatMap(t => { const caja = nodo('span', 'palabra'); caja.setAttribute('aria-hidden', 'true'); caja.append(nodo('span', '', t)); return [caja, ' ']; }));
     const cifra = cuenta && nodo('b', 'cifra', '0');
