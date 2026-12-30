@@ -21,7 +21,6 @@
     alEvento: que => consola?.evento(que),
     proyectos: leerProyectos(),
     alProyecto: id => abrirProyecto(id),
-    alAgarrar: () => terminarRecorrido(),
     alSenalar: k => lineas.forEach(l => l.classList.toggle('sugerida', !!k && l.dataset.paso === k)),
   };
 
@@ -141,51 +140,34 @@
   const correrTodo = () => ir(...(pos > 0 ? [{ t: 0, tope: 6 }] : []), { t: total, tope: NATURAL });
   function ejecutarTodo() {
     if (!listo || consola?.rota) return;
-    terminarRecorrido(); ficha?.cerrar();
+    ficha?.cerrar();
     consola ? consola.abrir(correrTodo) : correrTodo();
   }
 
-  // ---------- Proyectos: al tocar un edificio con pin, y el recorrido, que los va contando
-  const ficha = conMovimiento ? crearFicha(hueco, () => { reloj30?.kill(); parada = -1; contexto.pausa = false; escena.visitar?.(null); }) : null;
+  // ---------- Proyectos: al tocar un edificio con pin
+  const ficha = conMovimiento ? crearFicha(hueco, () => escena.visitar?.(null)) : null;
   const botonRecorrido = portada.querySelector('.recorrido'), proyecto = id => contexto.proyectos.find(p => p.id === id);
-  let parada = -1, reloj30, desdeY = 0, quiereRecorrido = false; // si lo piden antes de que termine el programa, arranca al terminar
+  let desdeY = 0, quiereRecorrido = false; // si lo piden antes de que termine el programa, arranca al terminar
   const verEnPagina = p => { ficha.cerrar(); irA(p.seccion); };
   function abrirProyecto(id) {
     if (consola.rota || cola.length) return;
     const p = proyecto(id);
     desdeY = scrollY;
     ficha.mostrar({ titulo: p.titulo, partes: [['El problema.', p.problema], ['Mi solución.', p.solucion], ['El resultado.', p.resultado]], con: p.con, botones: [['Ver en la página', () => verEnPagina(p), 'lleno']] });
-    escena.visitar(id, false);
+    escena.visitar(id);
   }
-  const PARADAS = [
-    { donde: 'torre', titulo: 'Soy Jhon, desarrollador', texto: 'Empecé en telecomunicaciones, por eso la torre. Hoy hago aplicaciones y automatizo procesos.' },
-    ...['casos', 'union', 'api', 'modulos', 'caja'].map(id => ({ donde: id })),
-    { donde: 'barras', titulo: 'Lo que cambia', texto: 'Procesos de un mes pasaron a una o dos semanas, y cerca de 1.000 personas usan lo que desarrollo.' },
-  ], CADA = 5;
-  function irAParada(k) {
-    reloj30?.kill();
-    parada = k;
-    const { donde, titulo, texto } = PARADAS[k], p = proyecto(donde), ultima = k === PARADAS.length - 1;
-    ficha.mostrar({
-      titulo: titulo ?? p.titulo, partes: p ? [['Antes.', p.problema], ['Ahora.', p.resultado]] : [['', texto]], con: p?.con, paso: [k, PARADAS.length],
-      botones: ultima ? [['Escribirme por LinkedIn', () => open('https://www.linkedin.com/in/jhon-riveros-b4737212a/', '_blank', 'noopener'), 'lleno'], ['Ver los proyectos', () => { ficha.cerrar(); irA('automatizacion'); }]] : [['Siguiente', () => irAParada(k + 1), 'lleno'], ['Salir', () => ficha.cerrar()]],
-    });
-    escena.visitar(donde);
-    reloj30 = gsap.fromTo(ficha.el.querySelectorAll('.ficha-avance i')[k], { '--va': 0 }, { '--va': 1, duration: CADA, ease: 'none', onComplete: () => ultima || irAParada(k + 1) });
-  }
+  // El recorrido va a pantalla completa (recorrido.js)
+  const recorrido = escena.entrarRecorrido ? crearRecorrido({
+    escena: { proyecto, entrar: escena.entrarRecorrido, volar: escena.volar, salir: escena.salirRecorrido },
+    alEmpezar() { ficha.cerrar(); consola.compactar(); contexto.pausa = true; }, alSalir() { contexto.pausa = false; }, verProyectos: () => irA('automatizacion'),
+  }) : null;
   function recorrer() {
     if (!saludado) { quiereRecorrido = true; return; }
-    if (!escena.visitar || consola.rota || contexto.pausa || cola.length) return;
-    contexto.pausa = true; consola.compactar();
-    const lienzo = portada.querySelector('#lienzo').getBoundingClientRect();
-    desdeY = innerWidth > 1100 ? 0 : Math.max(0, scrollY + lienzo.top - 70); // en el celular, la ciudad queda a la vista
-    scrollTo({ top: desdeY, behavior: 'smooth' });
-    irAParada(0);
+    if (!recorrido || consola.rota || contexto.pausa || cola.length) return;
+    recorrido.empezar(botonRecorrido);
   }
-  function terminarRecorrido() { if (parada >= 0) ficha.cerrar(); }
-  botonRecorrido.hidden = !escena.visitar;
+  botonRecorrido.hidden = !recorrido;
   botonRecorrido.addEventListener('click', recorrer);
-  hueco.addEventListener('pointerenter', () => conRaton && reloj30?.pause()); hueco.addEventListener('pointerleave', () => parada >= 0 && reloj30?.play());
   addEventListener('scroll', () => ficha?.abierta && Math.abs(scrollY - desdeY) > innerHeight * .6 && ficha.cerrar(), { passive: true }); // si se van a otra sección, se cierra
 
   // ---------- Clima de Bogotá (Open-Meteo). Si no responde, no pasa nada

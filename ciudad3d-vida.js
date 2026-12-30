@@ -509,7 +509,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   let senalado = [];
   const reservados = new Set();
   return {
-    bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, cimaDe, poner, signos, reservar: lista => lista.forEach(i => reservados.add(i)),
+    bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, cimaDe, poner, signos, texturaSobre, reservar: lista => lista.forEach(i => reservados.add(i)),
     senalar(o) {
       const grupo = o?.tipo === 'edificio' ? grupoDe(o.i) : [];
       if (grupo[0] === senalado[0]) return;

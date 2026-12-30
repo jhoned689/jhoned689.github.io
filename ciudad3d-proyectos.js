@@ -5,7 +5,7 @@ window.crearPines = ({ T, isla, cuerpos, grupoDe, cimaDe, poner, brillo, chispas
     const meta = (k * 7 % proyectos.length + .5) / proyectos.length * Math.PI * 2;
     const i = cuerpos.map((e, j) => j).filter(j => !cuerpos[j].y && cuerpos[j].alto > .6 && cuerpos[j].dist > 6 && !usados.has(j) && grupoDe(j).length === 1).sort((a, b) => Math.cos(cuerpos[b].angulo - meta) - Math.cos(cuerpos[a].angulo - meta))[0];
     usados.add(i);
-    return { ...p, i, x: cuerpos[i].x, z: cuerpos[i].z, y: cimaDe(i) + .62, tam: 0, crece: 1, angulo: cuerpos[i].angulo };
+    return { ...p, i, x: cuerpos[i].x, z: cuerpos[i].z, techo: cimaDe(i), y: cimaDe(i) + .62, tam: 0, crece: 1, angulo: cuerpos[i].angulo };
   });
   const material = new T.MeshLambertMaterial({ emissive: '#5A5A5A' }), cabezas = new T.InstancedMesh(new T.SphereGeometry(.22, 18, 14), material, pines.length), puntas = new T.InstancedMesh(new T.ConeGeometry(.17, .42, 16).rotateX(Math.PI).translate(0, -.28, 0), material, pines.length), guia = new T.Object3D();
   const centros = new T.InstancedMesh(new T.SphereGeometry(.1, 12, 10), new T.MeshBasicMaterial({ color: COLOR.tinta }), pines.length);
@@ -19,7 +19,8 @@ window.crearPines = ({ T, isla, cuerpos, grupoDe, cimaDe, poner, brillo, chispas
     pines, elegir,
     deEdificio: i => pines.find(p => p.i === i),
     de: id => pines.find(p => p.id === id),
-    aparecer: () => gsap.to(pines, { tam: 1, duration: .6, stagger: .07, ease: 'back.out(2.4)' }),
+    esconder: () => gsap.to(pines, { tam: 0, duration: .4, overwrite: true }),
+    aparecer: () => gsap.to(pines, { tam: 1, overwrite: true, duration: .6, stagger: .07, ease: 'back.out(2.4)' }),
     invitar() { const f = -isla.rotation.y, p = pines.reduce((a, b) => Math.cos(b.angulo - f) > Math.cos(a.angulo - f) ? b : a); mensajes.decir(sobrePin(p), 'tócame: soy un proyecto', 'ambar', 3.2); },
     senalar(p) { if (p === senalado) return; senalado = p; if (p && p !== elegido) mensajes.decir(sobrePin(p), p.titulo, 'blanco', 2); },
     bajo(x, y, u) { return pines.find(p => { const q = enPantalla(punto.set(p.x, p.y, p.z)); return p.tam > .5 && Math.hypot(q.x - x, q.y - y) < Math.max(20, u * .5); }); },
