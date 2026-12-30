@@ -511,7 +511,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   return {
     bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, cimaDe, poner, signos, texturaSobre, reservar: lista => lista.forEach(i => reservados.add(i)),
     senalar(o) {
-      const grupo = o?.tipo === 'edificio' ? grupoDe(o.i) : [];
+      const grupo = ['edificio', 'proyecto'].includes(o?.tipo) ? grupoDe(o.i) : [];
       if (grupo[0] === senalado[0]) return;
       poner(senalado, 2, 0); poner(grupo, 2, 1); senalado = grupo;
     },

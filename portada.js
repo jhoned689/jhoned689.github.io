@@ -111,7 +111,7 @@
     if (saludado) return;
     saludado = true;
     consola.escribir('reloj.hora()', `son las ${new Date().toTimeString().slice(0, 5)}: modo ${NOMBRES[momento]}`);
-    escena.presentarPines?.();
+    escena.invitar?.();
     mirarClima();
     if (quiereRecorrido) recorrer();
   }
@@ -144,7 +144,7 @@
     consola ? consola.abrir(correrTodo) : correrTodo();
   }
 
-  // ---------- Proyectos: al tocar un edificio con pin
+  // ---------- Proyectos: al tocar su edificio
   const ficha = conMovimiento ? crearFicha(hueco, () => escena.visitar?.(null)) : null;
   const botonRecorrido = portada.querySelector('.recorrido'), proyecto = id => contexto.proyectos.find(p => p.id === id);
   let desdeY = 0, quiereRecorrido = false; // si lo piden antes de que termine el programa, arranca al terminar

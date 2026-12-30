@@ -366,11 +366,11 @@ window.ciudad3D = async (contexto) => {
   function entrarRecorrido(cuadro) {
     cine = { z: .9, p: new T.Vector3(0, 3, 0), giro: giro.va, incl: 0 };
     lienzo.replaceWith(sitioLienzo); cuadro.append(lienzo); Object.assign(lienzo.style, { top: '', height: '' });
-    cable.visible = false; pines.esconder(); mensajes.vaciar(); encuadrar(); pedir();
+    cable.visible = false; mensajes.vaciar(); encuadrar(); pedir();
   }
   // De una parada a otra se aleja un poco, gira y se vuelve a acercar; al llegar sigue girando despacio
   function volar({ id, final }) {
-    const p = id && pines.de(id), alta = vista.H > vista.W, zMeta = p ? (alta ? 3.7 : 3.1) : final ? (alta ? 1.12 : 1.05) : alta ? 3 : 2.6, punto = p ? [p.x, p.techo + .95, p.z] : final ? [0, 1.6, 0] : [0, 9.6, 0];
+    const p = id && edificios.de(id), alta = vista.H > vista.W, zMeta = p ? (alta ? 3.7 : 3.1) : final ? (alta ? 1.12 : 1.05) : alta ? 3 : 2.6, punto = p ? [p.x, p.techo + .95, p.z] : final ? [0, 1.6, 0] : [0, 9.6, 0];
     const gira = p ? -p.angulo - .2 : cine.giro + (final ? 2.4 : 1.2), falta = p ? Math.atan2(Math.sin(gira - cine.giro), Math.cos(gira - cine.giro)) : gira - cine.giro, meta = cine.giro + falta;
     gsap.killTweensOf([cine, cine.p]);
     const t = gsap.timeline({ onUpdate: pedir }).to(cine.p, { x: punto[0], y: punto[1], z: punto[2], duration: 1.5, ease: 'power3.inOut' }, 0).to(cine, { giro: meta, duration: 1.6, ease: 'power3.inOut' }, 0).to(cine, { giro: meta + .4, duration: 7, ease: 'none' }, 1.6);
@@ -381,7 +381,7 @@ window.ciudad3D = async (contexto) => {
   function salirRecorrido() {
     gsap.killTweensOf([cine, cine.p]); escenas.limpiar();
     giro.va = cine.giro - Math.round(cine.giro / (Math.PI * 2)) * Math.PI * 2; giro.meta = giro.vel = giro.raton = giro.metaX = 0; giro.vaX = cine.incl;
-    cine = null; camara.zoom = 1; sitioLienzo.replaceWith(lienzo); cable.visible = true; pines.aparecer();
+    cine = null; camara.zoom = 1; sitioLienzo.replaceWith(lienzo); cable.visible = true;
     encuadrar(); pedir();
   }
 
@@ -415,8 +415,8 @@ window.ciudad3D = async (contexto) => {
   const puntoMensaje = (x, y, z, r = .5) => { const q = enPantalla(v2.set(x, y, z)); return { x: q.x, y: q.y + lienzo.offsetTop, r: r * vista.u }; }; // r: cuánto ocupa a los lados quien habla
   const vida = darVida({ T, isla, camara, cuerpos, geo, mensajes, brillo, COLOR, ALTO_TORRE, mitad, fundir, columnas, uCrece, bosque, pedir: () => pedir(),
     puntoMensaje });
-  const pines = crearPines({ T, isla, cuerpos, grupoDe: vida.grupoDe, cimaDe: vida.cimaDe, poner: vida.poner, brillo, chispas: vida.extras.chispas, puntoMensaje, mensajes, enPantalla: p => enPantalla(p), COLOR, ALTO_TORRE, proyectos: contexto.proyectos });
-  vida.reservar(pines.pines.map(p => p.i)); // ahí no se paran las visitas
+  const edificios = crearEdificios({ T, isla, cuerpos, grupoDe: vida.grupoDe, cimaDe: vida.cimaDe, poner: vida.poner, brillo, chispas: vida.extras.chispas, puntoMensaje, mensajes, COLOR, ALTO_TORRE, proyectos: contexto.proyectos });
+  vida.reservar(edificios.lista.map(p => p.i)); // ahí no se paran las visitas
   const escenas = crearEscenas({ T, isla, cuerpos, cimaDe: vida.cimaDe, poner: vida.poner, chispas: vida.extras.chispas, texturaSobre: vida.texturaSobre, COLOR });
   const juego = crearJuego({ T, isla, cuerpos, bicho: vida.bicho, extras: vida.extras, grupoDe: vida.grupoDe, mensajes, COLOR, ALTO_TORRE, enPantalla: p => enPantalla(p),
     puntoMensaje });
@@ -475,7 +475,6 @@ window.ciudad3D = async (contexto) => {
     seguirAgenda(dt);
     vida.avanzar(dt);
     juego.avanzar(dt);
-    pines.avanzar(dt);
     clima.avanzar(dt);
     escenas.avanzar(dt);
     cielo.avanzar(dt);
@@ -497,15 +496,14 @@ window.ciudad3D = async (contexto) => {
     const marco = lienzo.getBoundingClientRect(), x = e.clientX - marco.left, y = e.clientY - marco.top, { u, cx, cy } = vista;
     if (juego.activo) return (objeto = juego.bajo(x, y, u))?.tipo ?? null;
     const cerca = (punto, radio) => { const p = enPantalla(punto); return Math.hypot(p.x - x, p.y - y) < radio * u; };
-    const pin = pines.bajo(x, y, u);
-    if (pin) return (objeto = { tipo: 'proyecto', i: pin.i, pin }).tipo;
     objeto = cielo.bajo(x, y);
     if (objeto) return objeto.tipo;
     const alto = (cy - y) / (u * 1.02 * Math.cos(ELEVACION)); // altura aproximada sobre la torre
     if (alto > .3 && alto < ALTO_TORRE + .6 && Math.abs(x - cx) < (.55 + .75 * (1 - alto / ALTO_TORRE) ** 1.6) * u) return 'enviar';
     if (cerca(centroTablero, 1.5)) return 'actualizar';
     objeto = vida.bajo(x / vista.W * 2 - 1, 1 - y / vista.H * 2);
-    if (objeto?.tipo === 'edificio' && pines.deEdificio(objeto.i)) objeto = { tipo: 'proyecto', i: objeto.i, pin: pines.deEdificio(objeto.i) };
+    const proyecto = objeto?.tipo === 'edificio' && edificios.deEdificio(objeto.i);
+    if (proyecto) objeto = { tipo: 'proyecto', i: objeto.i, proyecto };
     if (objeto) return objeto.tipo;
     const dx = (x - cx) / (RADIO * u), dy = (y - cy) / (RADIO * u * Math.sin(ELEVACION) * (y > cy ? 1.2 : 1.05));
     return Math.hypot(dx, y < cy ? Math.max(0, -dy - .16) : dy) < 1.01 ? 'conectar' : null;
@@ -513,7 +511,7 @@ window.ciudad3D = async (contexto) => {
   let sobre = null, saludo = false;
   const colorBorde = new T.Color(COLOR.cielo), colorVivo = new T.Color(COLOR.ambar);
   function senalar(zona, e) {
-    vida.senalar(zona && objeto?.tipo !== 'proyecto' ? objeto : null); pines.senalar(zona === 'proyecto' ? objeto.pin : null);
+    vida.senalar(zona ? objeto : null); edificios.senalar(zona === 'proyecto' ? objeto.proyecto : null);
     if (zona === sobre) return;
     if (!sobre !== !zona) gsap.to(borde.material.color, { ...(({ r, g, b }) => ({ r, g, b }))(zona ? colorVivo : colorBorde), duration: .24, onUpdate: pedir });
     if (zona && !saludo && e?.movementX) { saludo = true; giro.vel += Math.sign(e.movementX) * 1.1; } // la primera vez cede un poco: se nota que gira
@@ -555,7 +553,7 @@ window.ciudad3D = async (contexto) => {
     arrastre = null; sobre = null;
     cielo.soltar();
     senalar(bajoElMouse(e));
-    if (recorrido < 5 && e.type === 'pointerup') tocado?.tipo === 'proyecto' ? contexto.alProyecto(tocado.pin.id) : tocado ? (['vuelo', 'isla'].includes(tocado.tipo) ? cielo : vida).tocar(tocado) : alTocar(zona); // la torre y el tablero ejecutan su línea; carritos y edificios, lo suyo
+    if (recorrido < 5 && e.type === 'pointerup') tocado?.tipo === 'proyecto' ? contexto.alProyecto(tocado.proyecto.id) : tocado ? (['vuelo', 'isla'].includes(tocado.tipo) ? cielo : vida).tocar(tocado) : alTocar(zona); // la torre y el tablero ejecutan su línea; carritos y edificios, lo suyo
     pedir();
   };
   lienzo.addEventListener('pointerup', soltar);
@@ -617,10 +615,10 @@ window.ciudad3D = async (contexto) => {
     },
     cable: () => { tender(); pedir(); },
     ambientar, clima: clima.poner,
-    presentarPines() { pines.aparecer(); gsap.delayedCall(1.4, () => !contexto.pausa && pines.invitar()); },
+    invitar() { gsap.delayedCall(1.4, () => !contexto.pausa && edificios.invitar()); },
     entrarRecorrido, volar, salirRecorrido,
     // Al abrir una ficha, la torre le manda un rayo a su edificio
-    visitar(id) { const p = id && pines.de(id); pines.elegir(p || null); if (p) pines.alumbrar(p); pedir(); },
+    visitar(id) { const p = id && edificios.de(id); edificios.elegir(p || null); if (p) edificios.alumbrar(p); pedir(); },
     jugar(avisos) { mensajes.activar(false); lienzo.style.cursor = 'crosshair'; juego.iniciar({ ...avisos, alTerminar(puntos) { lienzo.style.cursor = ''; mensajes.activar(true); avisos.alTerminar(puntos); } }); },
     dejarJuego: juego.terminar,
     fallar({ ARREGLOS, REINICIO }) {
