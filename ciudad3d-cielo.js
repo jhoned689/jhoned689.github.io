@@ -81,7 +81,7 @@ window.darCielo = ({ T, escena, camara, vista, brillo, COLOR, ALTO_TORRE, zonas,
 
   // Los mensajes del cielo solo salen si no tapan nada. Si nadie tocó, además esperan a que no haya otro
   const decir = (punto, texto, tono, dura, tocado) => {
-    const lugar = () => enPantalla(punto());
+    const lugar = () => ({ ...enPantalla(punto()), r: .9 * vista.u });
     if ((tocado || !mensajes.hay()) && mensajes.cabe(lugar(), texto.length * 8 + 26)) mensajes.decir(lugar, texto, tono, dura);
   };
   const encima = (o, alto) => () => o.position.clone().add(new T.Vector3(0, alto, 0));

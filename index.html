@@ -23,16 +23,15 @@
 <link rel="stylesheet" href="estilos.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js"}}</script>
 <script>
-// Portada 3D solo en pantallas grandes con gráficos por hardware, sin ahorro de datos ni movimiento reducido
-if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData &&
-  document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })) document.documentElement.classList.add('en3d');
+// Portada 3D solo en pantallas grandes, sin ahorro de datos ni movimiento reducido. Si no hay gráficos por hardware, ciudad3d.js falla y queda la de 2D
+if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData && 'WebGL2RenderingContext' in window) document.documentElement.classList.add('en3d');
 </script>
 </head>
 <body>
 <nav class="en-inicio" aria-label="Principal">
   <a class="marca" href="#inicio"><b>Jhon Riveros</b><span>Ingeniero de Automatización y Desarrollo</span></a>
   <a class="boton" href="#contacto">Contacto</a>
-  <a class="boton lleno" href="Jhon-Riveros-hoja-de-vida.pdf" download aria-label="Descargar PDF"><span>Descargar&nbsp;</span>PDF</a>
+  <a class="boton lleno" href="Jhon-Riveros-hoja-de-vida.pdf" download aria-label="Descarga mi currículum"><span>Descarga mi currículum</span><b class="corto">Currículum</b></a>
 </nav>
 
 <main>
@@ -50,22 +49,22 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
       </div>
       <p class="lugar">Bogotá, Colombia</p>
     </div>
-    <div class="editor">
-      <div class="barra-editor"><span>lanzar.py</span><b class="sello" aria-hidden="true">Compilado</b><button type="button" data-orden="ejecutar">Ejecutar</button></div>
-      <ol class="codigo" aria-label="Programa de ejemplo: cada línea mueve algo en la ciudad">
+    <div class="hueco"><div class="editor">
+      <div class="barra-editor"><span>lanzar.py</span><b class="sello" aria-hidden="true">Compilado</b><button type="button" class="ver-codigo" aria-label="Ver el código">&lt;/&gt;</button><button type="button" data-orden="ejecutar">Ejecutar</button></div>
+      <div class="cuerpo"><ol class="codigo" aria-label="Programa de ejemplo: cada línea mueve algo en la ciudad">
           <li><button type="button" class="renglon"><code class="cod"><b>def</b> <u>lanzar</u>(idea):</code></button></li>
           <li><button type="button" class="renglon" data-paso="validar"><code class="cod dentro">codigo = <u>programar</u>(idea)</code><span class="nota">Idea en código</span></button></li>
           <li><button type="button" class="renglon" data-paso="enviar"><code class="cod dentro">torre.<u>transmitir</u>(codigo)</code><span class="nota">Señal en la torre</span></button></li>
           <li><button type="button" class="renglon" data-paso="conectar"><code class="cod dentro">mundo.<u>conectar</u>()</code><span class="nota">Mundo conectado</span></button></li>
           <li><button type="button" class="renglon" data-paso="actualizar"><code class="cod dentro">tablero.<u>medir</u>(impacto)</code><span class="nota">Impacto a la vista</span></button></li>
           <li><button type="button" class="renglon" data-paso="notificar"><code class="cod dentro">ciudad.<u>responder</u>()</code><span class="nota">Mensajes en vivo</span></button></li>
-      </ol>
+      </ol><div class="bitacora" aria-hidden="true"></div></div>
       <div class="consola">
         <p id="respuesta" role="status">Elige una línea o escribe un comando</p>
-        <form><label for="orden" aria-label="Comando">$</label><input id="orden" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ver desarrollo"></form>
+        <form><label for="orden" aria-label="Comando">$</label><input id="orden" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ver desarrollo"><button type="button" class="jugar">Jugar</button></form>
         <div class="ordenes"><button type="button" data-orden="ver desarrollo">ver desarrollo</button><button type="button" data-orden="ver proyectos">ver proyectos</button><button type="button" data-orden="ver teleco">ver teleco</button></div>
       </div>
-    </div>
+    </div></div>
   </div>
 </header>
 
@@ -316,7 +315,7 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
         <p>Muéstrame la tarea que más tiempo le quita a tu equipo. La revisamos juntos y te digo qué se puede automatizar.</p>
         <div class="acciones">
           <a class="boton" href="https://www.linkedin.com/in/jhon-riveros-b4737212a/" target="_blank" rel="noopener">Escribirme por LinkedIn</a>
-          <a class="boton claro" href="Jhon-Riveros-hoja-de-vida.pdf" download>Descargar PDF</a>
+          <a class="boton claro" href="Jhon-Riveros-hoja-de-vida.pdf" download>Descarga mi currículum</a>
           <a class="boton claro" href="https://github.com/jhoned689">Ver GitHub</a>
         </div>
         <div class="copiable"><a href="mailto:jhoned689@gmail.com">jhoned689@gmail.com</a><button type="button" id="copiar" aria-live="polite">Copiar</button></div>
@@ -385,7 +384,9 @@ if (matchMedia('(min-width: 1101px) and (prefers-reduced-motion: no-preference)'
 <script src="ciudad3d-extras.js"></script>
 <script src="ciudad3d-vida.js"></script>
 <script src="ciudad3d-cielo.js"></script>
+<script src="ciudad3d-juego.js"></script>
 <script src="ciudad3d.js"></script>
+<script src="consola.js"></script>
 <script src="portada.js"></script>
 </body>
 </html>

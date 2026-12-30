@@ -2,7 +2,7 @@
 // Cada una llega y se va a su manera: del agua, de una alcantarilla, de detrás del edificio...
 // Cada figura se crea la primera vez que sale y después se reutiliza.
 window.darExtras = contexto => {
-  const { T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, tiempo, poner, grupoDe, mitad } = contexto;
+  const { T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, tiempo, poner, grupoDe, cimaDe, mitad } = contexto;
   const mate = c => new T.MeshLambertMaterial({ color: c }), plano = c => new T.MeshBasicMaterial({ color: c });
   const pieza = (padre, geo, mat, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); padre.add(m); return m; };
   const bola = (padre, r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = pieza(padre, new T.SphereGeometry(r, 20, 14), mat, x, y, z); m.scale.set(sx, sy, sz); return m; };
@@ -14,6 +14,8 @@ window.darExtras = contexto => {
   const frente = () => -isla.rotation.y, ARRIBA = new T.Vector3(0, 1, 0);
   // De lado, tal como lo ve quien mira: dx unidades a la derecha del punto
   const alLado = (x, z, dx) => [x + Math.cos(isla.rotation.y) * dx, z + Math.sin(isla.rotation.y) * dx];
+  // La cabeza de una figura que se mueve: de ahí sale su mensaje. alto y r, en las medidas de la ciudad
+  const donde = new T.Vector3(), sobre = (o, alto, r) => () => { isla.worldToLocal(o.getWorldPosition(donde)); const p = puntoMensaje(donde.x, donde.y + alto, donde.z, r); return { ...p, h: p.r / r * (alto + .2) }; };
   // Lo que está por debajo de una altura no se dibuja: así algo puede salir del piso, del agua o de un techo
   const recortar = g => { const corte = new T.Plane(); g.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.clippingPlanes = [corte]; } }); return corte; };
   const aRas = (corte, alto) => corte.set(ARRIBA, -alto).applyMatrix4(isla.matrixWorld);
@@ -40,12 +42,12 @@ window.darExtras = contexto => {
     b.k = 0; b.tiembla = false; b.g.position.set(x, 0, z); b.g.rotation.y = frente(); b.g.scale.setScalar(r); b.pintar(); isla.add(b.g);
     return b;
   }
-  // La avenida que mejor se ve y el lado donde cabe el mensaje
+  // La avenida que mejor se ve y donde quien salga de la alcantarilla puede hablar
   function puerta() {
     const f = frente(), avenidas = [0, 1, 2, 3, 4, 5].map(k => k * Math.PI / 3).sort((a, b) => Math.cos(b - f) - Math.cos(a - f)).slice(0, 3);
-    for (const a of avenidas) for (const lado of [-1, 1]) {
-      const x = Math.sin(a) * BORDE, z = Math.cos(a) * BORDE, lugar = () => { const [q, w] = alLado(x, z, lado * 2.7); return puntoMensaje(q, 1.1, w); };
-      if (mensajes.cabe(lugar(), 210)) return { x, z, a, lado, lugar };
+    for (const a of avenidas) {
+      const x = Math.sin(a) * BORDE, z = Math.cos(a) * BORDE;
+      if (mensajes.cabe(puntoMensaje(x, 1.8, z, .6), 210)) return { x, z, a };
     }
   }
 
@@ -66,7 +68,7 @@ window.darExtras = contexto => {
         p.userData.lineas = [0, 1, 2].map(k => pieza(pantalla, new T.BoxGeometry(.3 - k * .06, .03, .01), plano([COLOR.ambar, COLOR.verde, COLOR.cielo][k]), -.02 * k, .07 - k * .07, -.02));
         p.userData.a = a; g.add(p); portatiles.push(p);
       }
-      return { g, alto: 1.75, habla: [2.5, 4.9], dura: 8.4, dice: ['pulpo.programar(8)', 'ocho ramas a la vez', 'un brazo por proyecto'], responde: ['merge sin conflictos', 'ocho commits, cero bugs', 'y sin café'],
+      return { g, alto: 1.85, habla: [2.5, 4.9], dura: 8.4, dice: ['pulpo.programar(8)', 'ocho ramas a la vez', 'un brazo por proyecto'], responde: ['merge sin conflictos', 'ocho commits, cero bugs', 'y sin café'],
         // Baja como una medusa y se va a chorro, dejando la tinta
         guion(t, n, { sitio }) {
           Object.assign(n, { y: CIELO, pose: 1, trabaja: 0 });
@@ -92,7 +94,7 @@ window.darExtras = contexto => {
       pieza(taza, new T.CylinderGeometry(.42, .385, .2, 28, 1, true), mate(COLOR.naranja), 0, .34).scale.setScalar(1.03);
       pieza(taza, new T.CylinderGeometry(.38, .38, .03, 28), blanco, 0, .02); pieza(taza, new T.TorusGeometry(.19, .05, 10, 20), blanco, .52, .42);
       const nivel = pieza(taza, new T.CylinderGeometry(.42, .4, .02, 28), liquido), vapor = [0, 1, 2, 3, 4, 5].map(() => { const s = brillo('#DCE9F5', .5); g.add(s); return s; });
-      return { g, pared, alto: 1.7, dice: ['sin café no compila', 'cargando café...', 'while (sueño) café()'], responde: ['cafeína al 100 %', 'ahora sí compila', 'café.length = 3'], enciende: 1,
+      return { g, pared, alto: 1.25, dice: ['sin café no compila', 'cargando café...', 'while (sueño) café()'], responde: ['cafeína al 100 %', 'ahora sí compila', 'café.length = 3'], enciende: 1,
         guion(t, n) { Object.assign(n, { y: 4.4, tam: 0 }); t.to(n, { tam: 1, duration: .3 }, 0).to(n, { y: 0, duration: 1, ease: 'bounce.out' }, 0).to(n, { tam: 0, duration: .4, ease: 'back.in(1.8)' }, 7); }, mover(t) {
         const lleno = Math.min(1, Math.max(0, (t - 1.2) / 1.8)); nivel.position.y = .1 + lleno * .58; nivel.scale.setScalar(.86 + lleno * .14);
         taza.rotation.z = Math.sin(t * 7) * .07 * Math.max(0, 1 - Math.abs(t - 3.6));
@@ -109,7 +111,7 @@ window.darExtras = contexto => {
       [[.12, COLOR.rosa], [.31, COLOR.ambar]].forEach(([y, c]) => pieza(alberca, new T.TorusGeometry(.98, .13, 12, 36).rotateX(Math.PI / 2), mate(c), 0, y));
       const agua = pieza(alberca, new T.CylinderGeometry(.95, .95, .02, 36), mate('#4FA8E8'), 0, NIVEL - .01), ondas = [0, 1].map(() => pieza(alberca, new T.TorusGeometry(1, .012, 4, 36).rotateX(Math.PI / 2), plano('#CFE8FB'), 0, NIVEL + .01));
       g.add(pato, alberca);
-      return { g, quien: pato, corta: recortar(pato), nivel: NIVEL, talla: 1.05, alto: 1.75, habla: [2.2, 4.6], dura: 8.8, dice: ['pato, te explico el código', 'pato, ¿por qué falla?'], responde: ['ah, ya vi el error', 'cuac: era la línea 42', 'gracias, pato'],
+      return { g, quien: pato, corta: recortar(pato), nivel: NIVEL, talla: 1.05, alto: 1.4, habla: [2.2, 4.6], dura: 8.8, dice: ['pato, te explico el código', 'pato, ¿por qué falla?'], responde: ['ah, ya vi el error', 'cuac: era la línea 42', 'gracias, pato'],
         guion(t, n, { sitio }) {
           Object.assign(n, { y: -1.8, giro: -.9, agua: 0, fuga: 0 });
           const salpica = (fuerza, cuantas = 14) => () => chispas(sitio, 0, NIVEL, 0, '#8CCBF5', { fuerza, cuantas, sube: 3.4, tam: .085 });
@@ -136,7 +138,7 @@ window.darExtras = contexto => {
       bola(cabeza, .03, mate(COLOR.rosa), 0, -.05, .245);
       const pata = pieza(cuerpo, new T.CapsuleGeometry(.055, .3, 4, 10).rotateX(Math.PI / 2).translate(0, 0, .16), pelo, .16, .3, .12), cubo = pieza(mesa, new T.BoxGeometry(.26, .26, .26), mate(COLOR.verde), .2, .13, .62);
       pieza(caja, new T.BoxGeometry(1.3, 1.2, 1.3), mate('#C08A52'), 0, .6); pieza(caja, new T.BoxGeometry(.22, 1.21, 1.31), mate(COLOR.ambar), 0, .6); caja.visible = false;
-      return { g, quien: gato, corta: recortar(gato), alto: 1.5, habla: [2.7, 4.9], dura: 9.6, dice: ['gato en producción', 'miau: sin permisos', 'gato.revisar(mesa)'], responde: ['lo tumbó, como siempre', 'git revert gato', 'no era un bug, era el gato'],
+      return { g, quien: gato, corta: recortar(gato), alto: 1.6, habla: [2.7, 4.9], dura: 9.6, dice: ['gato en producción', 'miau: sin permisos', 'gato.revisar(mesa)'], responde: ['lo tumbó, como siempre', 'git revert gato', 'no era un bug, era el gato'],
         guion(t, n, { atras, lugar }) {
           Object.assign(n, { x: -.35, y: -1.8, z: -atras, caja: CIELO, tapado: 0, chata: 1, vuela: 0 });
           t.to(n, { y: -.85, duration: .4, ease: 'back.out(1.4)' }, .1).to(n, { y: -1.7, duration: .2, ease: 'power2.in' }, .85).set(n, { x: .35 }, 1.06)
@@ -175,7 +177,7 @@ window.darExtras = contexto => {
   function visita(que, i) {
     if (afuera.has(que)) return;
     afuera.add(que);
-    const f = hechas[que] ??= FIGURAS[que](), e = cuerpos[i], techo = e.y + e.alto, grupo = grupoDe(i), lugar = () => puntoMensaje(e.x, techo + f.alto * (f.talla ?? GRANDE), e.z), { quien = f.g, dura = 7.4, habla: [uno, dos] = [1.1, 4] } = f;
+    const f = hechas[que] ??= FIGURAS[que](), e = cuerpos[i], techo = e.y + e.alto, grupo = grupoDe(i), lugar = sobre(f.quien ?? f.g, f.alto, .8), { quien = f.g, dura = 7.4, habla: [uno, dos] = [1.1, 4] } = f;
     const n = { x: 0, y: 0, z: 0, tam: 1, aplasta: 0, giro: 0, vuelco: 0, t: 0 }, sitio = new T.Group();
     sitio.position.set(e.x, techo, e.z); sitio.rotation.y = frente(); sitio.add(f.g); isla.add(sitio); // de cara a quien mira
     const pintar = () => {
@@ -198,8 +200,7 @@ window.darExtras = contexto => {
     const aLaTorre = enOrden(['calle', 'torre']) === 'torre', f = hechas.dino ??= FIGURAS.dino(), sen = Math.sin(p.a), cos = Math.cos(p.a), inicio = aLaTorre ? 2 : BORDE;
     const n = { t: 0, y: -2.9, d: 0, giro: .75, flaco: .5, aplasta: 0 }, b = boca(sen * inicio, cos * inicio, aLaTorre ? .5 : .42), sitio = new T.Group();
     const pared = y => mitad(y) / Math.max(Math.abs(sen), Math.abs(cos)) + .52, donde = () => inicio + (pared(Math.max(0, n.y)) - inicio) * n.d;
-    const lugar = aLaTorre ? [[1, 6.4], [-1, 6.4], [1, 3.4], [-1, 3.4], [1, 2.4], [-1, 2.4]].map(([l, y]) => () => { const [x, z] = alLado(sen * 1.4, cos * 1.4, l * 5.2); return puntoMensaje(x, y, z); }).find(l => mensajes.cabe(l(), 220)) : p.lugar;
-    if (!lugar) { b.quitar(); return false; }
+    const lugar = sobre(f.g, 2.15, aLaTorre ? 1.4 : .8);
     afuera.add('dino'); sitio.rotation.y = aLaTorre ? p.a : frente(); sitio.add(f.g); isla.add(sitio);
     const pintar = () => {
       sitio.position.set(sen * donde(), n.y, cos * donde()); f.g.rotation.y = n.giro; f.g.scale.set(1.3 * n.flaco * (1 + n.aplasta * .3), 1.3 * (1 - n.aplasta * .35), 1.3 * n.flaco * (1 + n.aplasta * .3));
@@ -217,7 +218,7 @@ window.darExtras = contexto => {
         .to(n, { giro: Math.PI / 2 + 1, duration: .25 }, 7.1).to(n, { y: 0, duration: .8, ease: 'power2.in' }, 7.2).to(n, { d: 0, giro: 0, duration: .3 }, 8).to(n, { aplasta: .8, duration: .1, yoyo: true, repeat: 1 }, 8);
       irse(8.35);
     } else {
-      t.add(() => mensajes.decir(lugar, enOrden(['algo se mueve en el sótano', 'ruidos en el código viejo']), 'naranja', 1.3), .1)
+      t.add(() => mensajes.decir(() => puntoMensaje(p.x, .5, p.z), enOrden(['algo se mueve en el sótano', 'ruidos en el código viejo']), 'naranja', 1.3), .1)
         .add(() => mensajes.decir(lugar, enOrden(f.dice), 'blanco', 2), 1.9).add(() => mensajes.decir(lugar, enOrden(f.responde), 'verde', 2.2), 4.3)
         .to(n, { giro: 1.4, duration: .5, ease: 'sine.inOut' }, 3.2).to(n, { giro: .75, duration: .5, ease: 'sine.inOut' }, 4.2); // de perfil: así la cola no queda en la calle
       irse(6.7);
@@ -237,7 +238,7 @@ window.darExtras = contexto => {
       const lengua = pieza(cabeza, new T.BoxGeometry(.03, .012, .2), mate('#E23D28'), 0, -.02, .4);
       return { g, cuerpo, cabeza, lengua };
     })();
-    const e = cuerpos[i], techo = e.y + e.alto, R = Math.hypot(e.ancho, e.fondo) / 2 + .13, n = { u: 0, t: 0 }, frente = -isla.rotation.y, lugar = () => puntoMensaje(e.x, techo + 1, e.z);
+    const e = cuerpos[i], techo = e.y + e.alto, R = Math.hypot(e.ancho, e.fondo) / 2 + .13, n = { u: 0, t: 0 }, frente = -isla.rotation.y, lugar = sobre(f.cabeza, .4, .5);
     const largo = 3 + techo * .5, cuerda = R * largo * 2 + techo;
     const punto = u => { const s = Math.max(0, u), k = Math.min(1, s), q = Math.min(1, Math.max(0, s - 1) * cuerda / 3), a = frente - (1 - k) * largo * 2, r = R * (k > .9 ? 1 - (k - .9) * 7 : 1) * (1 - q * 1.6), y = .12 + k * (techo + .1) + Math.max(0, k - .93) * 5 + 1.7 * q - 6 * q * q; return [e.x + Math.sin(a) * r, q ? Math.max(techo * .3, y) : y, e.z + Math.cos(a) * r]; };
     isla.add(f.g);
@@ -258,7 +259,7 @@ window.darExtras = contexto => {
   function apagon(i) {
     if (afuera.has('apagon')) return;
     afuera.add('apagon');
-    const e = cuerpos[i], lugar = () => puntoMensaje(e.x, e.y + e.alto + .3, e.z), lejos = cuerpos.map(q => Math.hypot(q.x, q.z)), n = { va: 0, vuelve: 0 };
+    const e = cuerpos[i], lugar = () => puntoMensaje(e.x, cimaDe(i) + .3, e.z), lejos = cuerpos.map(q => Math.hypot(q.x, q.z)), n = { va: 0, vuelve: 0 };
     tiempo({ onUpdate() { cuerpos.forEach((_, k) => poner([k], 0, Math.min(1, Math.max(0, n.va * 12 - lejos[k])) * (1 - Math.min(1, Math.max(0, n.vuelve * 12 - lejos[k]))))); }, onComplete: () => { cuerpos.forEach((_, k) => poner([k], 0, 0)); afuera.delete('apagon'); } })
       .to(n, { va: 1, duration: 1.1, ease: 'none' }, 0)
       .add(() => mensajes.decir(lugar, enOrden(['se fue la luz en staging', 'alguien desconectó el servidor', '¿guardaste los cambios?']), 'naranja', 1.9), .8)
@@ -273,12 +274,12 @@ window.darExtras = contexto => {
     const grupo = new T.Group(); grupo.rotation.y = frente; lista.flat().forEach(s => { s.material.opacity = 0; grupo.add(s); }); isla.add(grupo);
     tiempo({ onUpdate() { lista.forEach((s, j) => s.forEach((p, k) => { const u = (n.t - j * .62) / 1.3 - k * .024; p.position.set(-5.2 + j % 3 * 1.7 + u * 6, 10.6 - j % 2 * 1.3 - u * 3, -4); p.material.opacity = u < 0 || u > 1 ? 0 : Math.sin(u * Math.PI) * (1 - k / 12); })); }, onComplete: () => { isla.remove(grupo); afuera.delete('estrellas'); } })
       .to(n, { t: 5.2, duration: 5.2, ease: 'none' }, 0)
-      .add(() => mensajes.decir(() => puntoMensaje(e.x, e.y + e.alto + .3, e.z), enOrden(['pide un deseo: cero bugs', 'deseo.guardar()', 'estrella 200 OK']), 'cielo', 2.2), 1.2);
+      .add(() => mensajes.decir(() => puntoMensaje(e.x, cimaDe(i) + .3, e.z), enOrden(['pide un deseo: cero bugs', 'deseo.guardar()', 'estrella 200 OK']), 'cielo', 2.2), 1.2);
   }
-  const de = que => i => visita(que, i), eventos = darEventos({ ...contexto, mate, plano, pieza, bola, negro, blanco, acero, enCadena, frente, alLado, recortar, aRas, chispas, boca, puerta, afuera, hechas, BORDE, CIELO });
+  const de = que => i => visita(que, i), eventos = darEventos({ ...contexto, mate, plano, pieza, bola, negro, blanco, acero, enCadena, frente, alLado, sobre, recortar, aRas, chispas, boca, puerta, afuera, hechas, BORDE, CIELO });
   return {
     CIELO, boca, puerta, recortar, aRas, chispas,
-    altos: { pulpo: 2.35, cafe: 2.3, pato: 1.85, gato: 2, serpiente: 1.1, ...eventos.altos }, // en techos despejados: a qué altura va el mensaje
+    altos: { pulpo: 1.85, cafe: 1.25, pato: 1.4, gato: 1.6, serpiente: .9, ...eventos.altos }, // en techos despejados: a qué altura va el mensaje
     solos: { dino, ...eventos.solos }, // buscan su propio sitio
     pulpo: de('pulpo'), cafe: de('cafe'), pato: de('pato'), gato: de('gato'), serpiente, apagon, estrellas, ...eventos.techos,
   };

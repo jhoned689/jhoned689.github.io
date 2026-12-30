@@ -19,16 +19,17 @@ nav.en-inicio{box-shadow:none}
 .marca{margin-right:auto;text-decoration:none;font-size:16px;line-height:1.2;transition:opacity .35s ease,visibility .35s}
 .marca b{display:block;font-size:18px;font-weight:750;font-stretch:112%}
 nav.en-inicio .marca{opacity:0;visibility:hidden}
-nav .boton{background:transparent;color:inherit;border:2px solid currentColor}
+nav .boton{flex:none;white-space:nowrap;background:transparent;color:inherit;border:2px solid currentColor}
 nav .boton:hover{background:color-mix(in srgb,var(--texto) 14%,transparent)}
 nav .boton.lleno{background:var(--texto);color:var(--fondo);border-color:transparent}
 nav .boton.lleno:hover{background:color-mix(in srgb,var(--texto) 84%,var(--fondo))}
 nav:not(.riel){gap:12px}
+nav .corto{display:none;font-weight:inherit}
 .boton{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;background:var(--tinta);color:#fff;font-weight:600;font-size:16px;text-decoration:none}
 .boton.claro{background:var(--blanco);color:var(--tinta)}
 .boton:hover{background:#1d3b66}.boton.claro:hover{background:var(--bruma)}
 
-.portada{position:relative;background:var(--tinta);color:#fff;overflow:hidden;padding-block:0;align-items:stretch}
+.portada{position:relative;background:var(--hora,var(--tinta));transition:background-color 1.6s ease-in-out;color:#fff;overflow:hidden;padding-block:0;align-items:stretch}
 #mundo{position:absolute;pointer-events:none}
 /* Detrás del texto el planeta baja de intensidad, para leer sin esfuerzo */
 @media(min-width:1101px){#mundo{mask-image:linear-gradient(90deg,rgb(0 0 0/.38) 36%,#000 52%)}}
@@ -63,8 +64,8 @@ nav:not(.riel){gap:12px}
 
 .editor{container-type:inline-size;pointer-events:auto;background:#0A1A31;border:2px solid #2F5788;border-radius:10px;overflow:hidden;box-shadow:0 22px 50px rgb(4 12 26/.55)}
 .barra-editor{display:flex;align-items:center;gap:12px;padding:5px 5px 5px 20px;background:#1B3659;font:15px var(--mono)}
-.barra-editor button{margin-left:auto;min-height:44px;padding:0 20px;border:0;border-radius:6px;background:var(--naranja);color:var(--tinta);font:650 16px Archivo,sans-serif;cursor:pointer}
-.barra-editor button:hover{background:#ff7336}
+.barra-editor button{margin-left:auto;min-height:44px;padding:0 20px;border:0;border-radius:6px;background:#FF6426;color:var(--tinta);font:650 16px Archivo,sans-serif;cursor:pointer}
+.barra-editor button:hover{background:#ff8450}
 .sello{opacity:0;padding:3px 10px;border-radius:4px;background:var(--verde);color:var(--tinta);font:600 14px Archivo,sans-serif}
 .codigo{list-style:none;margin:0;padding:12px 0;counter-reset:n}
 .codigo li{counter-increment:n}
@@ -77,6 +78,19 @@ button.renglon:hover::after{opacity:.09}.renglon.activa::after{opacity:.2}
 .cod b{font-weight:500;color:#FF9A6B}.cod u{text-decoration:none;color:var(--cielo)}
 .nota{margin-left:auto;font:600 14px Archivo,sans-serif;color:var(--verde);white-space:nowrap;opacity:0;transform:translateX(12px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .hecha .nota{opacity:1;transform:none}
+/* La bitácora: lo que escribe la consola cuando ya terminó el programa, o cuando algo falla */
+.cuerpo{position:relative}
+.bitacora{display:none;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:8px 14px;font:13px/20px var(--mono)}
+.bitacora p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.orden-escrita{color:#fff}.orden-escrita::before{content:"$ ";color:var(--ambar)}
+.salida{color:#A9C1DB}.error{color:#FF9A8A}.bien{color:var(--verde)}
+.fallo .codigo{visibility:hidden}.fallo .bitacora{display:flex;position:absolute;inset:0}
+.editor,.barra-editor{transition:border-color .25s,background-color .25s}
+.fallo.editor{border-color:#E23D28;background:#250E14}.fallo .barra-editor{background:#5E1A1A}
+.sano.editor{border-color:var(--verde);background:#0A2A2B}.sano .barra-editor{background:#14574A}
+.sello[data-estado=error]{background:#FF8A78}.sello[data-estado=arreglo]{background:var(--ambar)}
+.barra-editor .ver-codigo,.jugar{display:none}
+.marcador{color:#fff;font-weight:600}
 .consola{border-top:2px solid #1B3659;padding:10px 20px 14px;font:15px var(--mono)}
 #respuesta{color:#A9C1DB}
 .consola form{display:flex;align-items:center;gap:10px;color:var(--ambar)}
@@ -90,7 +104,7 @@ button.renglon:hover::after{opacity:.09}.renglon.activa::after{opacity:.2}
 
 /* En computador el editor es compacto: acompaña a la ciudad sin robarle el protagonismo */
 @media(min-width:1101px){
-  .editor{justify-self:end;width:min(100%,450px)}
+  .hueco{justify-self:end;width:min(100%,450px)}
   .barra-editor{padding:4px 4px 4px 16px;font-size:14px}.barra-editor button{min-height:36px;padding:0 15px;font-size:15px}.sello{padding:2px 8px;font-size:13px}
   .codigo{padding:8px 0}.renglon{min-height:32px;padding:0 15px 0 42px;font-size:15px}.renglon::before{left:16px}.dentro{padding-left:20px}.nota{font-size:13px}
   .consola{padding:7px 16px 8px;font-size:13.5px}.consola input{min-height:32px;font-size:14.5px}
@@ -101,12 +115,31 @@ button.renglon:hover::after{opacity:.09}.renglon.activa::after{opacity:.2}
 .ancla-mensaje{position:absolute;z-index:1;left:0;top:0;pointer-events:none}
 .mensaje{position:relative;padding:4px 9px;border-radius:5px;color:var(--tinta);font:500 12px/1.35 var(--mono);white-space:nowrap;box-shadow:0 4px 10px rgb(4 12 26/.35);transform-origin:50% 100%}
 .mensaje::after{content:"";position:absolute;left:50%;bottom:-5px;translate:-50% 0;width:10px;height:6px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.mensaje[data-lado=abajo]{transform-origin:50% 0}.mensaje[data-lado=abajo]::after{bottom:auto;top:-5px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mensaje:not([data-lado=arriba],[data-lado=abajo])::after{bottom:auto;top:50%;translate:0 -50%;width:6px;height:10px}
+.mensaje[data-lado=derecha]{transform-origin:0 50%}.mensaje[data-lado=derecha]::after{left:-5px;clip-path:polygon(100% 0,100% 100%,0 50%)}
+.mensaje[data-lado=izquierda]{transform-origin:100% 50%}.mensaje[data-lado=izquierda]::after{left:auto;right:-5px;clip-path:polygon(0 0,0 100%,100% 50%)}
 .renglon.sugerida::after{opacity:.16}
 .renglon.en-espera::after{animation:asoma .95s ease-in-out infinite alternate}@keyframes asoma{from{opacity:0}to{opacity:.17}}
 .en3d #ciudad,.en3d .ordenes{display:none}
 .en3d .portada .ancho{display:block}
 .en3d .intro{width:min(460px,100%)}
-.en3d .editor{position:absolute;top:clamp(26px,8vh,96px);right:0;width:clamp(390px,33vw,440px)}
+@media(min-width:1101px){
+  /* El texto se abre a la izquierda y la consola a la derecha: la ciudad queda en medio, sin nada encima */
+  .en3d .portada .ancho{width:auto;margin-inline:max(28px,(100vw - 1200px)/4) max(60px,(100vw - 1200px)/8)}
+  .en3d .hueco{pointer-events:none}
+  /* Terminado el programa, la consola se encoge */
+  .mini.editor{width:312px;margin-left:auto}
+  .mini .codigo{display:none}.mini .bitacora{display:flex;position:static;height:136px}
+  .mini .barra-editor{gap:8px;padding:3px 3px 3px 13px;font-size:13px}.mini .barra-editor button{min-height:30px;padding:0 10px;font-size:14px}
+  .mini .barra-editor .ver-codigo{display:block;background:#2F5788;color:#fff;font:600 13px var(--mono)}.mini .barra-editor .ver-codigo:hover{background:#3D6BA0}
+  .mini .barra-editor .ver-codigo+button{margin-left:0}
+  .en3d .mini .consola{padding:1px 13px 3px}.mini #respuesta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .mini .jugar{display:block;min-height:28px;padding:0 10px;border:0;border-radius:5px;background:var(--verde);color:var(--tinta);font:650 13.5px Archivo,sans-serif;cursor:pointer}.mini .jugar:hover{background:#a5e8cb}
+  .en3d .mini .consola{padding-right:4px}
+  .mini .consola input{min-height:28px;font-size:13px}
+}
+.en3d .hueco{position:absolute;top:clamp(26px,8vh,96px);right:0;width:clamp(390px,33vw,440px)}
 .en3d .consola{padding-block:4px 8px}
 
 #resultados{background:var(--ambar)}
@@ -420,7 +453,7 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   body{font-size:16px}
   .bloque:not(.portada,.lados){padding-block:22px}.lado{padding-block:clamp(22px,5.5vh,44px) 18px}
   h2{font-size:32px}
-  .en3d .editor{top:26px}.en3d #respuesta:not([data-uso]){display:none}
+  .en3d .hueco{top:26px}.en3d #respuesta:not([data-uso]){display:none}
   .portada .ancho{padding-top:26px}.cargo{margin:10px 0 12px}.acciones{margin:14px 0 8px}
   .renglon{min-height:29px}.codigo{padding:6px 0}.consola{padding:5px 16px 6px}.ordenes{margin-top:4px}
   .cabeza-dev{margin-bottom:9px}.cabeza-dev h2{margin-bottom:6px}.puesto h3{font-size:20px}.puesto p{font-size:15px;line-height:1.45}
@@ -434,8 +467,8 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   .portada .ancho,.resultados{grid-template-columns:minmax(0,1fr)}
   .portada .ancho{gap:36px;padding-block:52px 500px}
   html:not(.en3d) .portada .ancho{gap:0;padding-bottom:52px}html:not(.en3d) .intro{display:contents}
-  html:not(.en3d) .editor{order:1;margin-top:390px}html:not(.en3d) .intro .acciones~p,html:not(.en3d) .intro .segundo{order:2}html:not(.en3d) .intro .segundo{margin-top:30px}
-  .en3d #lienzo{height:500px}.en3d .editor{position:static;width:100%;margin-top:36px}
+  html:not(.en3d) .hueco{order:1;margin-top:390px}html:not(.en3d) .intro .acciones~p,html:not(.en3d) .intro .segundo{order:2}html:not(.en3d) .intro .segundo{margin-top:30px}
+  .en3d #lienzo{height:500px}.en3d .hueco{position:static;width:100%;margin-top:36px}
   .bloque:not(.portada){padding-block:64px}
   .lados{display:block;padding-inline:clamp(20px,5vw,64px)}
   .lados[data-lado=teleco]{background:var(--cielo)}.lados[data-lado=desarrollo]{background:var(--tinta);color:#fff}
@@ -465,8 +498,10 @@ button:not(.renglon):active,.boton:active{transform:scale(.97)}
   .eje span{font-size:13px}.eje span:nth-of-type(even){display:none}
   .teclado>div{grid-template-columns:minmax(0,1fr)}
   .cierre{grid-template-columns:minmax(0,1fr)}.robot-grande{width:250px}
-  .marca span,nav .boton span{display:none}.marca b{white-space:nowrap}nav .boton{padding:0 15px}
+  .marca span,nav .boton span{display:none}nav .corto{display:inline}.marca b{white-space:nowrap}nav .boton{padding:0 15px;flex:none}
   .copiable a{padding:14px}.copiable button{padding:0 14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(hover:none){.con-mouse{display:none}}
+@media(max-width:400px){nav:not(.riel){gap:8px;padding-inline:14px}nav .boton{padding:0 11px;font-size:15px}.marca b{font-size:16px}}
+@media(max-width:340px){nav .boton{padding:0 8px;font-size:14px}.marca b{font-size:14px}}

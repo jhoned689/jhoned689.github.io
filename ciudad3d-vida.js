@@ -1,5 +1,5 @@
 // Vida de la ciudad 3D: carritos que se reprograman al tocarlos y edificios a los que el código les resuelve los problemas.
-window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, pedir, mitad, fundir, columnas }) => {
+window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, pedir, mitad, fundir, columnas, uCrece, bosque }) => {
   const alAzar = lista => lista[Math.floor(Math.random() * lista.length)];
   const tiempo = extra => gsap.timeline({ onUpdate: pedir, ...extra });
 
@@ -62,6 +62,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     p.font = '700 52px "Spline Sans Mono", monospace'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fff'; p.fillText(s, 32, 34);
     const t = new T.CanvasTexture(l); t.colorSpace = T.SRGBColorSpace; return t;
   });
+  const desechar = g => g.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); // libera la memoria de la tarjeta gráfica
   const TONOS = [COLOR.ambar, COLOR.cielo, COLOR.verde, '#FFFFFF'];
   const crearSignos = (cuantos, tam, cuales = signos) => Array.from({ length: cuantos }, (_, i) => {
     const s = new T.Sprite(new T.SpriteMaterial({ map: cuales[i % cuales.length], color: alAzar(TONOS), transparent: true, opacity: 0, depthWrite: false }));
@@ -69,7 +70,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   });
   const quitarSignos = lista => lista.forEach(s => { isla.remove(s); s.material.dispose(); });
   const repintar = c => c.pintura.color.set(alAzar(TINTES.filter(t => !c.pintura.color.equals(new T.Color(t)))));
-  const sobreCarro = c => () => puntoMensaje(c.malla.position.x, c.malla.position.y + .7, c.malla.position.z);
+  const sobreCarro = c => () => puntoMensaje(c.malla.position.x, Math.max(0, c.malla.position.y) + .55, c.malla.position.z, .45);
   // Rastro de signos que persigue al carrito
   const estela = c => {
     const lista = crearSignos(14, .36), camino = [];
@@ -220,7 +221,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
         .add(() => { isla.remove(carta); carta.material.dispose(); poner(grupo, 2, 1); }, 1.65 + k * .45).add(() => poner(grupo, 2, 0), 2.05 + k * .45);
     });
     const u = cuerpos[destinos.at(-1)];
-    t.add(() => mensajes.decir(() => puntoMensaje(u.x, u.y + u.alto + .25, u.z), enOrden(['250 OK: entregado', 'me llegó, gracias', 'bandeja al día']), 'verde', 1.8), 2.6).to({}, { duration: .3 }, 2.9);
+    t.add(() => mensajes.decir(() => puntoMensaje(u.x, cimaDe(destinos.at(-1)) + .25, u.z), enOrden(['250 OK: entregado', 'me llegó, gracias', 'bandeja al día']), 'verde', 1.8), 2.6).to({}, { duration: .3 }, 2.9);
   }
   // ---------- La ciudad giró demasiado rápido: los carros salen volando, les salen alas y vuelven a su calle
   let disparados = 0;
@@ -235,8 +236,8 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
       c.libre = { p, i, t: 0, vuelve: 2.5 + i * .16, dura: 2.5 + Math.random() * .7, alas: 0, giro: new T.Vector3(Math.random() * 9 - 4.5, Math.random() * 9 - 4.5, Math.random() * 9 - 4.5),
         v: fuera.multiplyScalar(5 + Math.random() * 6).addScaledVector(lado, 5 + Math.random() * 3).setY(4 + Math.random() * 6) };
     });
-    mensajes.decir(() => puntoMensaje(0, 3.4, 5.4), enOrden(['fuerza centrífuga: error', 'nos salimos de la vía', 'RuntimeError: curva']), 'naranja', 1.8);
-    gsap.delayedCall(2.4, () => mensajes.decir(() => puntoMensaje(0, 3.4, 5.4), enOrden(['carros.volver()', 'modo = "avión"', 'git reset --hard calle']), 'ambar', 1.9));
+    mensajes.decir(sobreCarro(libres[0]), enOrden(['fuerza centrífuga: error', 'nos salimos de la vía', 'RuntimeError: curva']), 'naranja', 1.8);
+    gsap.delayedCall(2.4, () => mensajes.decir(sobreCarro(libres[0]), enOrden(['carros.volver()', 'modo = "avión"', 'git reset --hard calle']), 'ambar', 1.9));
   }
   function volarSuelto(c, dt) {
     const l = c.libre, m = c.malla;
@@ -269,7 +270,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     quitarSignos(l.nube);
     c.alas.visible = false; c.libre = null; c.cabeceo = 0; c.y = 0; c.vuelta = 0;
     tiempo({ onComplete: () => { c.ocupado = false; } }).to(c, { y: .16, duration: .13, yoyo: true, repeat: 1, ease: 'sine.out' });
-    if (!--disparados) mensajes.decir(() => puntoMensaje(0, 3.4, 5.4), enOrden(['todos en su carril', 'tránsito restablecido', 'aterrizaje: 200 OK']), 'verde', 1.9);
+    if (!--disparados) mensajes.decir(sobreCarro(c), enOrden(['todos en su carril', 'tránsito restablecido', 'aterrizaje: 200 OK']), 'verde', 1.9);
   }
   function suceso(c) { // pasan todos, en orden
     if (c.ocupado) return;
@@ -282,6 +283,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
   const estado = new T.InstancedBufferAttribute(new Float32Array(cuerpos.length * 3), 3); // apagado, sin internet, señalado
   geo.setAttribute('aEstado', estado);
   const grupoDe = i => cuerpos.map((_, k) => k).filter(k => cuerpos[k].x === cuerpos[i].x && cuerpos[k].z === cuerpos[i].z);
+  const cimaDe = i => Math.max(...grupoDe(i).filter(k => cuerpos[k].ancho > .1).map(k => cuerpos[k].y + cuerpos[k].alto)); // lo más alto del edificio, sin contar la antena
   const poner = (grupo, canal, valor) => { grupo.forEach(k => { estado.array[k * 3 + canal] = valor; }); estado.needsUpdate = true; };
   const conProblema = new Set();
   // canal 0: se apagan las ventanas; 1: se ponen rojas. ritmo: cómo falla
@@ -307,7 +309,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     const grupo = grupoDe(i), clave = grupo[0];
     if (conProblema.has(clave)) return;
     conProblema.add(clave);
-    const e = cuerpos[clave], techo = Math.max(...grupo.map(k => cuerpos[k].y + cuerpos[k].alto)), caso = enOrden(CASOS);
+    const e = cuerpos[clave], techo = cimaDe(clave), caso = enOrden(CASOS);
     const lugar = () => puntoMensaje(e.x, techo + .25, e.z), falla = { v: 0 };
     const desde = new T.Vector3(0, ALTO_TORRE, 0), hasta = new T.Vector3(e.x, techo, e.z), medio = desde.clone().lerp(hasta, .5).setY(ALTO_TORRE + .6);
     const curva = new T.QuadraticBezierCurve3(desde, medio, hasta), rayo = { t: 0, ver: 0 };
@@ -368,6 +370,29 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
       .add(() => mensajes.cabe(sobreBug(), 150) && mensajes.decir(sobreBug, enOrden(['bug corregido', 'issue cerrado', 'ya funciona en todos']), 'verde', 1.7), 1.5).to({}, { duration: .2 }, 3);
   }
 
+  // ---------- Falla general: las ventanas se ponen en rojo, salen tres bugs y un rayo de la torre los va corrigiendo
+  function fallar({ ARREGLOS, REINICIO }) {
+    const f = -isla.rotation.y, techo = new T.Vector3(0, ALTO_TORRE, 0), lejos = cuerpos.map(e => Math.hypot(e.x, e.z));
+    const zona = cuerpos.map(e => { const a = Math.atan2(Math.sin(e.angulo - f), Math.cos(e.angulo - f)); return a < -.7 ? 0 : a > .7 ? 2 : 1; }); // cada bug daña su parte de la ciudad
+    const plaga = [-1.15, -.3, 1.2].map((d, k) => { const m = bicho.clone(), a = f + d; m.position.set(Math.sin(a) * 8.5, -.8, Math.cos(a) * 8.5); m.rotation.set(0, a + (k % 2 ? Math.PI : 0), 0); m.scale.setScalar(1.7); isla.add(m); return { m, y: -.8, tam: 1.7, rojo: 0 }; });
+    const rayo = Array.from({ length: 10 }, (_, k) => { const s = brillo(k ? COLOR.verde : '#FFFFFF', .95 - k * .06); isla.add(s); return s; }), n = { t: 0, sale: 0 }, tiro = { k: 0, t: 0, ver: 0 }, curva = new T.QuadraticBezierCurve3(techo, new T.Vector3(), new T.Vector3());
+    const t = tiempo({
+      onUpdate() {
+        plaga.forEach((q, k) => { q.m.position.y = q.y; q.m.rotation.z = Math.sin(n.t * 14 + k * 2) * .09; q.m.scale.setScalar(Math.max(.001, q.tam)); });
+        extras.aRas(corteBug, .02);
+        cuerpos.forEach((_, i) => { estado.array[i * 3 + 1] = Math.min(1, Math.max(0, n.sale * 12 - lejos[i])) * plaga[zona[i]].rojo; }); estado.needsUpdate = true;
+        rayo.forEach((s, k) => { const u = tiro.t - k * .025; curva.getPoint(Math.max(0, u), s.position); s.material.opacity = u < 0 ? 0 : tiro.ver * (1 - k / 10); });
+      },
+      onComplete() { plaga.forEach(q => isla.remove(q.m)); rayo.forEach(s => { isla.remove(s); s.material.dispose(); }); },
+    }).to(n, { t: REINICIO, duration: REINICIO, ease: 'none' }, 0).set(plaga, { rojo: 1 }, 0).to(n, { sale: 1, duration: .8, ease: 'none' }, 0);
+    plaga.forEach((q, k) => {
+      const p = q.m.position, cuando = ARREGLOS[k];
+      t.add(() => extras.chispas(isla, p.x, .1, p.z, '#9FB6D0', { cuantas: 12 }), .8 + k * .2).to(q, { y: .35, duration: .3, ease: 'power2.out' }, .8 + k * .2).to(q, { y: 0, duration: .25, ease: 'bounce.out' }, 1.1 + k * .2)
+        .add(() => { curva.v2.set(p.x, .3, p.z); curva.v1.set(p.x * .5, ALTO_TORRE + .5, p.z * .5); }, cuando - .56).fromTo(tiro, { t: 0, ver: 1 }, { t: 1, duration: .5, ease: 'power1.in', immediateRender: false }, cuando - .5).set(tiro, { ver: 0 }, cuando + .02)
+        .add(() => extras.chispas(isla, p.x, .4, p.z, COLOR.verde, { cuantas: 20, fuerza: 1.7, sube: 3.4, tam: .1 }), cuando).to(q, { tam: 0, duration: .16, ease: 'back.in(2)' }, cuando).to(q, { rojo: 0, duration: .5 }, cuando);
+    });
+  }
+
   // ---------- Respaldo: una nube se para sobre un edificio y sus datos suben
   let nublado = false;
   function respaldar(i) {
@@ -386,7 +411,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
         blancoNube.opacity = .96 * (1 - n.suelta);
         datos.forEach((m, k) => { const q = Math.min(1, Math.max(0, n.sube * 1.9 - k * .14)); m.visible = q > 0 && q < 1; m.position.set(e.x + Math.sin(k * 2.2 + q * 5) * .2, techo + (alto - techo) * q, e.z + Math.cos(k * 1.7 + q * 5) * .2); m.rotation.set(q * 6, q * 5, 0); m.scale.setScalar(1 - q * .4); });
       },
-      onComplete: () => { isla.remove(nube, ...datos); nublado = false; },
+      onComplete: () => { isla.remove(nube, ...datos); [nube, ...datos].forEach(desechar); nublado = false; },
     })
       .to(n, { x: 0, junta: 1, duration: 1.4, ease: 'sine.out' }, 0) // los copos llegan de todos lados y se juntan
       .add(() => cabe && mensajes.decir(lugar, enOrden(['respaldo.subir()', 'nube.sincronizar()']), 'cielo', 1.7), 1)
@@ -408,7 +433,7 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; luces.push(poner(new T.SphereGeometry(.07, 10, 8), new T.MeshBasicMaterial({ color: k % 2 ? COLOR.ambar : COLOR.naranja }), Math.cos(a) * .72, -.06, Math.sin(a) * .72)); }
     const haz = poner(new T.ConeGeometry(.75, 1, 28, 1, true).translate(0, -.5, 0), new T.MeshBasicMaterial({ color: COLOR.verde, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false }), 0, -.1, 0);
     isla.add(ovni);
-    const base = c.malla.position.clone(), arriba = () => puntoMensaje(ovni.position.x, ovni.position.y + .75, ovni.position.z);
+    const base = c.malla.position.clone(), arriba = () => puntoMensaje(ovni.position.x, ovni.position.y + .62, ovni.position.z, .95);
     const decir = (texto, tono) => mensajes.cabe(arriba(), 190) && mensajes.decir(arriba, texto, tono, 1.9);
     tiempo({
       onUpdate() {
@@ -416,17 +441,17 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
         haz.scale.y = Math.max(.01, n.y - .1); haz.visible = n.haz > 0; haz.material.opacity = n.haz * .3;
         luces.forEach((l, k) => l.scale.setScalar(.8 + .5 * Math.abs(Math.sin(ovni.rotation.y * 2 + k * .8))));
       },
-      onComplete: () => { isla.remove(ovni); c.ocupado = hayOvni = false; },
+      onComplete: () => { isla.remove(ovni); desechar(ovni); c.ocupado = hayOvni = false; },
     })
       .to(n, { y: 5.4, duration: 1.5, ease: 'power2.out' }, 0).to(n, { x: -2.8, duration: .4, ease: 'sine.inOut' }, .1).to(n, { x: 2, duration: .4, ease: 'sine.inOut' }, .5).to(n, { x: 0, duration: .5, ease: 'back.out(1.6)' }, .9) // baja en zigzag
       .to(n, { haz: 1, duration: .3 }, 1.5)
-      .to(c, { y: 4.7, duration: 1.7, ease: 'sine.in' }, 1.8).to(c, { vuelta: Math.PI * 4, duration: 1.7, ease: 'sine.in' }, 1.8).to(c, { tam: 0, duration: .35 }, 3.2)
+      .to(c, { y: 5.05, duration: 1.7, ease: 'sine.in' }, 1.8).to(c, { vuelta: Math.PI * 4, duration: 1.7, ease: 'sine.in' }, 1.8).to(c, { tam: .3, duration: .25 }, 3.22).set(c, { tam: 0 }, 3.48)
       .to(n, { haz: 0, duration: .25 }, 3.5)
       .add(() => decir(enOrden(['carro is not defined', '404: carro no encontrado', 'carro = null']), 'naranja'), 3.5)
       .to(n, { y: 6, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 4)
-      .add(() => { repintar(c); decir('Ctrl + Z', 'ambar'); }, 5.5)
-      .to(n, { haz: 1, duration: .3 }, 5.7).to(c, { tam: 1, duration: .3 }, 5.8)
-      .to(c, { y: 0, duration: 1.4, ease: 'sine.inOut' }, 5.9).to(c, { vuelta: 0, duration: 1.4, ease: 'sine.out' }, 5.9)
+      .add(() => decir('Ctrl + Z', 'ambar'), 5.4) // devuelve el mismo carro, por donde entró
+      .to(n, { haz: 1, duration: .3 }, 5.7).set(c, { tam: .3 }, 5.9).to(c, { tam: 1, duration: .35 }, 5.95)
+      .to(c, { y: 0, duration: 1.5, ease: 'sine.inOut' }, 5.9).to(c, { vuelta: 0, duration: 1.4, ease: 'sine.out' }, 5.9)
       .to(n, { haz: 0, duration: .25 }, 7.3)
       .add(() => mensajes.decir(sobreCarro(c), enOrden(['devuelto: 200 OK', '¿qué pasó anoche?']), 'verde', 1.8), 7.4)
       .to(n, { y: 4.9, estira: .6, duration: .35, ease: 'power2.out' }, 7.9).to(n, { estira: 1.75, duration: .2 }, 8.25).to(n, { y: extras.CIELO, duration: .5, ease: 'power3.in' }, 8.25); // toma impulso y desaparece hacia arriba
@@ -467,23 +492,23 @@ window.darVida = ({ T, isla, camara, cuerpos, geo, mensajes, puntoMensaje, brill
     if (extras.solos[que]) return extras.solos[que]() !== false;
     if (SUCESOS[que] || que === 'ovni' || que === 'correo') {
       const c = que === 'correo' ? correo : masCerca();
-      if (!c || c.ocupado) return false;
+      if (!c || c.ocupado || (que === 'ovni' && (c.r < 7 || isla.localToWorld(alFrente.copy(c.malla.position)).z < 3))) return false; // el ovni se lleva uno que se vea bien
       if (!SUCESOS[que]) que === 'ovni' ? abducir(c) : suceso(c);
       else { c.ocupado = true; SUCESOS[que](c); }
       return true;
     }
     const alto = { nube: 2.6, ...extras.altos }[que] ?? .25;
     const i = alAzar(cuerpos.map((_, k) => k).filter(k => cuerpos[k].y === 0 && cuerpos[k].alto > .6 && (!extras.altos[que] || grupoDe(k).length === 1) // las visitas, en techos despejados
-      && mensajes.cabe(puntoMensaje(cuerpos[k].x, cuerpos[k].alto + alto, cuerpos[k].z), que === 'pato' ? 250 : 190))); // y donde el mensaje no tape nada
+      && mensajes.cabe(puntoMensaje(cuerpos[k].x, cimaDe(k) + alto, cuerpos[k].z), que === 'pato' ? 250 : 190))); // y donde el mensaje no tape nada
     if (i === undefined) return false;
     ({ nube: respaldar, edificio: resolver, ...extras })[que](i);
     return true;
   }
-  const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, tiempo, poner, grupoDe, mitad, fundir, columnas, crearSignos, quitarSignos, signos, texturaSobre });
+  const extras = darExtras({ T, isla, cuerpos, mensajes, puntoMensaje, brillo, COLOR, ALTO_TORRE, tiempo, poner, grupoDe, cimaDe, mitad, fundir, columnas, uCrece, bosque, carros, crearSignos, quitarSignos, signos, texturaSobre });
   corteBug = extras.recortar(bicho);
   let senalado = [];
   return {
-    bajo, centrifugar, lanzar,
+    bajo, centrifugar, lanzar, fallar, bicho, extras, grupoDe, signos,
     senalar(o) {
       const grupo = o?.tipo === 'edificio' ? grupoDe(o.i) : [];
       if (grupo[0] === senalado[0]) return;

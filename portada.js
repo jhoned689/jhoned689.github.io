@@ -2,7 +2,7 @@
 // la ciudad avanza o retrocede hasta ese paso, sin cortes. La escena puede ser 3D o 2D.
 (async () => {
   const raiz = document.documentElement, portada = document.querySelector('.portada');
-  const intro = portada.querySelector('.intro'), editor = portada.querySelector('.editor'), sello = editor.querySelector('.sello');
+  const intro = portada.querySelector('.intro'), hueco = portada.querySelector('.hueco'), editor = portada.querySelector('.editor'), sello = editor.querySelector('.sello');
   const lineas = [...portada.querySelectorAll('.renglon')], codigo = portada.querySelectorAll('.cod');
   const conTiempo = !!window.gsap && !!window.MotionPathPlugin;
   const conMovimiento = conTiempo && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,8 +15,10 @@
   let pos = 0, vel = 0, cola = [], regreso, sujeta = null, intento;
 
   const contexto = {
-    portada, intro, editor, conMovimiento,
-    alTocar: k => listo && ir(...(pos > marcas[k].ini ? [a(marcas[k].ini)] : []), { t: total, tope: NATURAL }),
+    portada, intro, editor, hueco, conMovimiento,
+    pausa: true, // la ciudad no lanza eventos mientras corre el programa por primera vez ni mientras se repara
+    alTocar: k => romper(k),
+    alEvento: que => consola?.evento(que),
     alSenalar: k => lineas.forEach(l => l.classList.toggle('sugerida', !!k && l.dataset.paso === k)),
   };
 
@@ -33,6 +35,7 @@
     }
   }
   escena ??= ciudad2D(contexto);
+  const consola = conMovimiento ? crearConsola({ hueco, editor, alCambiar: () => escena.cable?.() }) : null;
   if (conMovimiento && !raiz.classList.contains('en3d')) animarCielo(portada); // en 3D el cielo lo pone ciudad3d-cielo.js
 
   // ---------- Línea de tiempo: un tramo por paso, uno detrás de otro
@@ -67,7 +70,7 @@
     if (Math.abs(t - pos) < .003 && Math.abs(vel) < .05) { pos = t; vel = 0; cola.shift(); }
     pintar(antes);
     marcar(cola.length ? PASOS.find(k => pos < marcas[k].fin - .01) : null);
-    if (!cola.length) { gsap.ticker.remove(avanzar); intentar(); }
+    if (!cola.length) { gsap.ticker.remove(avanzar); intentar(); if (pos >= total - .01) { if (!consola.rota) contexto.pausa = false; encoger(1.2); } }
   }
   // Mientras el mouse siga en un comando, el programa se asoma al siguiente y se devuelve: no lo ejecuta hasta que el mouse se vaya
   function intentar() {
@@ -91,7 +94,42 @@
     cola = destinos; // antes de agregarla: si GSAP estaba dormido, la ejecuta de inmediato
     if (parado) gsap.ticker.add(avanzar);
   }
-  const ejecutarTodo = () => listo && ir(...(pos > 0 ? [{ t: 0, tope: 6 }] : []), { t: total, tope: NATURAL });
+  // Terminado el programa, la consola se encoge en cuanto nadie la está usando
+  let turnoEncoger;
+  function encoger(segundos) {
+    clearTimeout(turnoEncoger);
+    if (!conMovimiento || !raiz.classList.contains('en3d')) return;
+    turnoEncoger = setTimeout(() => editor.matches(':hover') || editor.querySelector(':focus-visible') || cola.length || consola.rota ? encoger(1) : (consola.compactar(), saludar()), segundos * 1000);
+  }
+  let saludado = false;
+  function saludar() { // la primera vez cuenta por qué la ciudad está así de clara o de oscura
+    if (saludado) return;
+    saludado = true;
+    consola.escribir('reloj.hora()', `son las ${new Date().toTimeString().slice(0, 5)}: modo ${NOMBRES[momento]}`);
+  }
+  // Tocar la ciudad no reinicia el programa: algo se rompe, la consola se pone en rojo y lo repara
+  const REPARACION = { ARREGLOS: [3.1, 4.4, 5.7], REINICIO: 7.6 }; // segundos: los comparten la consola y la ciudad
+  function romper(zona) {
+    if (!consola || consola.rota || contexto.pausa || cola.length) return;
+    contexto.pausa = true;
+    consola.fallar(zona, REPARACION, () => { contexto.pausa = false; });
+    escena.fallar?.(REPARACION);
+  }
+  // ---------- Atrapa bugs
+  const botonJugar = editor.querySelector('.jugar');
+  function jugar() {
+    if (!escena.jugar || consola.rota || contexto.pausa || cola.length) return;
+    contexto.pausa = true;
+    consola.compactar(); consola.empezarJuego();
+    gsap.delayedCall(2.2, () => { botonJugar.textContent = 'Salir'; escena.jugar({ alMarcar: consola.marcar, alTerminar(puntos) {
+      let record = 0;
+      try { record = +localStorage.getItem('record') || 0; if (puntos > record) localStorage.setItem('record', puntos); } catch { /* sin permiso: no se guarda */ }
+      botonJugar.textContent = 'Jugar'; contexto.pausa = false; consola.terminarJuego(puntos, record);
+    } }); });
+  }
+  botonJugar.addEventListener('click', () => botonJugar.textContent === 'Salir' ? escena.dejarJuego() : jugar());
+  const hora = new Date().getHours(), momento = hora < 6 || hora > 18 ? 'noche' : hora > 16 ? 'tarde' : 'dia', NOMBRES = { dia: 'día', tarde: 'tarde', noche: 'noche' };
+  const ejecutarTodo = () => listo && !consola?.rota && (consola?.abrir(), 1) && ir(...(pos > 0 ? [{ t: 0, tope: 6 }] : []), { t: total, tope: NATURAL });
 
   lineas.forEach(l => {
     const k = l.dataset.paso, meta = () => marcas[k]?.fin ?? 0;
@@ -119,6 +157,9 @@
   const respuesta = document.getElementById('respuesta');
   const COMANDOS = {
     ejecutar: ['Ejecutando lanzar.py', () => ejecutarTodo()],
+    jugar: [raiz.classList.contains('en3d') ? 'Atrapa los bugs' : 'El juego sale en computador', () => jugar()],
+    ...Object.fromEntries(Object.entries(NOMBRES).map(([k, n]) => [n, [raiz.classList.contains('en3d') ? `Ahora es de ${n}` : 'Eso cambia en computador', () => escena.ambientar?.(k)]])),
+    romper: ['A ver qué pasa...', () => romper('enviar')],
     'ver desarrollo': ['Abriendo desarrollo', () => irA('experiencia', 'desarrollo')],
     'ver teleco': ['Abriendo telecomunicaciones', () => irA('experiencia', 'teleco')],
     'ver proyectos': ['Abriendo plataformas y aplicaciones', () => irA('plataformas')],
@@ -129,6 +170,7 @@
     const o = texto.trim().toLowerCase();
     if (!o) return;
     const c = Object.hasOwn(COMANDOS, o) ? COMANDOS[o] : null;
+    if (consola?.mini && !consola.rota) consola.escribir(o, c ? c[0] : 'no existe. Prueba: ver desarrollo');
     respuesta.dataset.uso = '';
     respuesta.textContent = c ? c[0] : `Comandos: ${Object.keys(COMANDOS).join(', ')}`;
     c?.[1]();
@@ -136,11 +178,14 @@
   portada.querySelectorAll('[data-orden]').forEach(b => b.addEventListener('click', () => correr(b.dataset.orden)));
   portada.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('orden'); correr(i.value); i.value = ''; });
 
+  editor.querySelector('.ver-codigo').addEventListener('click', () => { if (consola?.rota) return; consola?.abrir(); encoger(6); });
+
   // ---------- Inicio
   if (!conTiempo) { // sin GSAP: la escena queda terminada y quieta
     escena.final?.();
     return lineas.forEach(l => l.classList.add('hecha'));
   }
+  escena.ambientar?.(momento, .01);
   armarPrograma();
   let reloj, anchoPrevio = innerWidth, altoPrevio = innerHeight;
   addEventListener('resize', () => {

@@ -325,15 +325,16 @@ document.body.append(riel);
 const banner = $('nav:not(.riel)');
 const COLOR_SECCION = { inicio: 'tinta', resultados: 'ambar', automatizacion: 'bruma', desarrollo: 'blanco', plataformas: 'rosa', formacion: 'verde', contacto: 'cielo' };
 const colorDe = sec => COLOR_SECCION[sec.id] || (sec.dataset.lado === 'teleco' ? 'cielo' : 'tinta');
+const fondoDe = sec => sec.id === 'inicio' ? 'var(--hora, var(--tinta))' : `var(--${colorDe(sec)})`; // la portada cambia con la hora
 // Entre dos secciones el color se mezcla poco a poco, según cuánto falta para llegar a la siguiente
 function pintarBanner() {
   let i = Math.max(0, bloques.findLastIndex(b => posicion(b) <= scrollY + 1));
   const sigue = bloques[i + 1], tramo = porBloques.matches ? altoBloque() : 220;
   let t = sigue ? Math.min(1, Math.max(0, 1 - (posicion(sigue) - scrollY) / tramo)) : 0;
   t = t * t * (3 - 2 * t);
-  const de = colorDe(bloques[i]), a = sigue ? colorDe(sigue) : de;
+  const de = fondoDe(bloques[i]), a = sigue ? fondoDe(sigue) : de;
   visible = t > .5 ? sigue : bloques[i];
-  banner.style.setProperty('--fondo', de === a || !t ? `var(--${de})` : `color-mix(in oklab, var(--${a}) ${(t * 100).toFixed(1)}%, var(--${de}))`);
+  banner.style.setProperty('--fondo', de === a || !t ? de : `color-mix(in oklab, ${a} ${(t * 100).toFixed(1)}%, ${de})`);
   banner.style.setProperty('--texto', colorDe(visible) === 'tinta' ? '#fff' : 'var(--tinta)');
   banner.classList.toggle('en-inicio', visible.id === 'inicio');
 }
